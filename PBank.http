@@ -1,0 +1,6 @@
+@PBank_HostAddress = http://localhost:5088
+
+GET {{PBank_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

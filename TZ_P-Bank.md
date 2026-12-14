@@ -169,3 +169,5 @@
    * `/docs` — документация, схемы БД и техническое задание.
 2. **Правила коммитов:** Каждый коммит должен иметь осмысленное сообщение на русском или английском языке (например: `feat(backend): add money transfer transaction logic` или `fix(auth): fix cloud password validation`).
 3. **Безопасность репозитория:** Файлы с паролями от БД, секретными ключами JWT и конфигурациями окружения (`.env`, `appsettings.Development.json`) должны быть добавлены в `.gitignore`.
+
+eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1laWRlbnRpZmllciI6IjEiLCJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9lbWFpbGFkZHJlc3MiOiJhZG1pbkBwYmFuay5ydSIsImh0dHA6Ly9zY2hlbWFzLm1pY3Jvc29mdC5jb20vd3MvMjAwOC8wNi9pZGVudGl0eS9jbGFpbXMvcm9sZSI6IlVzZXIiLCJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1lIjoi0JLQu9Cw0LTQuNGB0LvQsNCyIiwiZXhwIjoxNzk3MjU1NDU0LCJpc3MiOiJQQmFua0FQSSIsImF1ZCI6IlBCYW5rQ2xpZW50In0.Lo1LnFT5zIz2DLAHroU7-G1uSeV1TKF8KiZYvLv-Ifo

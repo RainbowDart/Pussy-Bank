@@ -19,6 +19,14 @@ namespace PBank.Controllers
             _context = context;
         }
 
+        // GET: api/Cashbacks/categories — список доступных категорий
+        [HttpGet("categories")]
+        public async Task<ActionResult<IEnumerable<CashbackCategory>>> GetCategories()
+        {
+            return await _context.CashbackCategories.ToListAsync();
+        }
+
+        // GET: api/Cashbacks — кешбеки пользователя
         [HttpGet]
         public async Task<ActionResult<IEnumerable<Cashback>>> GetCashbacks()
         {
@@ -26,19 +34,41 @@ namespace PBank.Controllers
             var role = User.FindFirst(ClaimTypes.Role)?.Value;
 
             if (role == "Admin" || role == "Employee")
-                return await _context.Cashbacks.ToListAsync();
+                return await _context.Cashbacks.Include(c => c.Category).ToListAsync();
 
-            return await _context.Cashbacks.Where(c => c.UserId == userId).ToListAsync();
+            return await _context.Cashbacks.Include(c => c.Category)
+                .Where(c => c.UserId == userId).ToListAsync();
         }
 
+        // POST: api/Cashbacks — выбрать категорию кешбека
         [HttpPost]
-        public async Task<ActionResult<Cashback>> CreateCashback(Cashback cashback)
+        public async Task<ActionResult<Cashback>> CreateCashback(CashbackDto dto)
         {
             var userId = int.Parse(User.FindFirst(ClaimTypes.NameIdentifier)?.Value);
-            cashback.UserId = userId;
-            _context.Cashbacks.Add(cashback);
+
+            var category = await _context.CashbackCategories.FindAsync(dto.CategoryId);
+            if (category == null) return BadRequest("Категория не найдена");
+
+            var existing = await _context.Cashbacks
+                .FirstOrDefaultAsync(c => c.UserId == userId && c.CategoryId == dto.CategoryId);
+
+            if (existing != null)
+            {
+                existing.Balance += dto.Balance;
+                existing.LastUpdated = DateTime.UtcNow;
+            }
+            else
+            {
+                _context.Cashbacks.Add(new Cashback
+                {
+                    UserId = userId,
+                    CategoryId = dto.CategoryId,
+                    Balance = dto.Balance
+                });
+            }
+
             await _context.SaveChangesAsync();
-            return Ok(cashback);
+            return Ok();
         }
 
         [Authorize(Roles = "Admin")]
@@ -51,5 +81,11 @@ namespace PBank.Controllers
             await _context.SaveChangesAsync();
             return NoContent();
         }
+    }
+
+    public class CashbackDto
+    {
+        public int CategoryId { get; set; }
+        public decimal Balance { get; set; }
     }
 }

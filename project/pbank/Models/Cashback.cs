@@ -15,12 +15,12 @@ namespace PBank.Models
         public User? User { get; set; }
 
         [Required]
-        public string Category { get; set; } = string.Empty; 
+        public int CategoryId { get; set; }
 
-        [Required]
-        public decimal Percent { get; set; } 
+        [ForeignKey("CategoryId")]
+        public CashbackCategory? Category { get; set; }
 
-        public decimal Balance { get; set; } = 0; 
+        public decimal Balance { get; set; } = 0;
 
         public DateTime LastUpdated { get; set; } = DateTime.UtcNow;
     }

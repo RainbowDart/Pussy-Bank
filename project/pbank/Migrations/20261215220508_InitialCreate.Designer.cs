@@ -11,8 +11,8 @@ using PBank.Data;
 namespace PBank.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20261215130923_AddCashbackStocksSupport")]
-    partial class AddCashbackStocksSupport
+    [Migration("20261215220508_InitialCreate")]
+    partial class InitialCreate
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -121,14 +121,10 @@ namespace PBank.Migrations
                     b.Property<decimal>("Balance")
                         .HasColumnType("TEXT");
 
-                    b.Property<string>("Category")
-                        .IsRequired()
-                        .HasColumnType("TEXT");
+                    b.Property<int>("CategoryId")
+                        .HasColumnType("INTEGER");
 
                     b.Property<DateTime>("LastUpdated")
-                        .HasColumnType("TEXT");
-
-                    b.Property<decimal>("Percent")
                         .HasColumnType("TEXT");
 
                     b.Property<int>("UserId")
@@ -136,9 +132,29 @@ namespace PBank.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("CategoryId");
+
                     b.HasIndex("UserId");
 
                     b.ToTable("Cashbacks");
+                });
+
+            modelBuilder.Entity("PBank.Models.CashbackCategory", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal>("Percent")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("CashbackCategories");
                 });
 
             modelBuilder.Entity("PBank.Models.Credit", b =>
@@ -331,11 +347,19 @@ namespace PBank.Migrations
 
             modelBuilder.Entity("PBank.Models.Cashback", b =>
                 {
+                    b.HasOne("PBank.Models.CashbackCategory", "Category")
+                        .WithMany()
+                        .HasForeignKey("CategoryId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
                     b.HasOne("PBank.Models.User", "User")
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("Category");
 
                     b.Navigation("User");
                 });

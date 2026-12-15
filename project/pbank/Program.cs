@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using PBank.Data;
+using PBank.Models;
 using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -67,6 +68,20 @@ builder.Services.AddSwaggerGen(options =>
 });
 
 var app = builder.Build();
+
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    if (!db.CashbackCategories.Any())
+    {
+        db.CashbackCategories.AddRange(
+            new CashbackCategory { Name = "Супермаркеты", Percent = 5 },
+            new CashbackCategory { Name = "Фастфуд", Percent = 3 },
+            new CashbackCategory { Name = "Всё", Percent = 1 }
+        );
+        db.SaveChanges();
+    }
+}
 
 if (app.Environment.IsDevelopment())
 {

@@ -16,6 +16,7 @@ namespace PBank.Data
         public DbSet<Stock> Stocks { get; set; }
         public DbSet<BrokerAccount> BrokerAccounts { get; set; }
         public DbSet<SupportTicket> SupportTickets { get; set; }
+        public DbSet<CashbackCategory> CashbackCategories { get; set; }
 
     }
 }

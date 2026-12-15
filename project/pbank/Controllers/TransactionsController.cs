@@ -19,15 +19,19 @@ namespace PBank.Controllers
             _context = context;
         }
 
-        // GET: api/Transactions - история транзакций пользователя
+        // GET: api/Transactions
         [HttpGet]
         public async Task<ActionResult<IEnumerable<Transaction>>> GetTransactions()
         {
             var userId = int.Parse(User.FindFirst(ClaimTypes.NameIdentifier)?.Value);
+            var role = User.FindFirst(ClaimTypes.Role)?.Value;
+
+            if (role == "Admin" || role == "Employee")
+                return await _context.Transactions
+                    .Include(t => t.FromAccount).Include(t => t.ToAccount).ToListAsync();
 
             return await _context.Transactions
-                .Include(t => t.FromAccount)
-                .Include(t => t.ToAccount)
+                .Include(t => t.FromAccount).Include(t => t.ToAccount)
                 .Where(t => t.FromAccount.UserId == userId || t.ToAccount.UserId == userId)
                 .OrderByDescending(t => t.Date)
                 .ToListAsync();

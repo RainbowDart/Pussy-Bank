@@ -23,6 +23,11 @@ namespace PBank.Controllers
         public async Task<ActionResult<IEnumerable<SupportTicket>>> GetTickets()
         {
             var userId = int.Parse(User.FindFirst(ClaimTypes.NameIdentifier)?.Value);
+            var role = User.FindFirst(ClaimTypes.Role)?.Value;
+
+            if (role == "Admin" || role == "Employee")
+                return await _context.SupportTickets.ToListAsync();
+
             return await _context.SupportTickets.Where(t => t.UserId == userId).ToListAsync();
         }
 
@@ -34,6 +39,17 @@ namespace PBank.Controllers
             _context.SupportTickets.Add(ticket);
             await _context.SaveChangesAsync();
             return Ok(ticket);
+        }
+
+        [Authorize(Roles = "Admin")]
+        [HttpDelete("{id}")]
+        public async Task<IActionResult> DeleteTicket(int id)
+        {
+            var ticket = await _context.SupportTickets.FindAsync(id);
+            if (ticket == null) return NotFound();
+            _context.SupportTickets.Remove(ticket);
+            await _context.SaveChangesAsync();
+            return NoContent();
         }
     }
 }

@@ -24,12 +24,24 @@ namespace PBank.Controllers
             return await _context.Stocks.ToListAsync();
         }
 
+        [Authorize(Roles = "Admin")]
         [HttpPost]
         public async Task<ActionResult<Stock>> AddStock(Stock stock)
         {
             _context.Stocks.Add(stock);
             await _context.SaveChangesAsync();
             return Ok(stock);
+        }
+
+        [Authorize(Roles = "Admin")]
+        [HttpDelete("{id}")]
+        public async Task<IActionResult> DeleteStock(int id)
+        {
+            var stock = await _context.Stocks.FindAsync(id);
+            if (stock == null) return NotFound();
+            _context.Stocks.Remove(stock);
+            await _context.SaveChangesAsync();
+            return NoContent();
         }
     }
 }

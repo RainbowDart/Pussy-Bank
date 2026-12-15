@@ -19,19 +19,21 @@ namespace PBank.Controllers
             _context = context;
         }
 
-        // GET: api/Cards - список карт текущего пользователя
+        // GET: api/Cards
         [HttpGet]
         public async Task<ActionResult<IEnumerable<Card>>> GetCards()
         {
             var userId = int.Parse(User.FindFirst(ClaimTypes.NameIdentifier)?.Value);
+            var role = User.FindFirst(ClaimTypes.Role)?.Value;
 
-            return await _context.Cards
-                .Include(c => c.Account)
-                .Where(c => c.Account.UserId == userId)
-                .ToListAsync();
+            if (role == "Admin" || role == "Employee")
+                return await _context.Cards.Include(c => c.Account).ToListAsync();
+
+            return await _context.Cards.Include(c => c.Account)
+                .Where(c => c.Account.UserId == userId).ToListAsync();
         }
 
-        // POST: api/Cards - создать карту для счёта
+        // POST: api/Cards
         [HttpPost]
         public async Task<ActionResult<Card>> CreateCard(Card card)
         {
@@ -55,31 +57,44 @@ namespace PBank.Controllers
             return CreatedAtAction(nameof(GetCards), new { id = card.Id }, card);
         }
 
-        // PATCH: api/Cards/5/block - заблокировать карту
+        // PATCH: api/Cards/5/block
         [HttpPatch("{id}/block")]
         public async Task<IActionResult> BlockCard(int id)
         {
             var userId = int.Parse(User.FindFirst(ClaimTypes.NameIdentifier)?.Value);
+            var role = User.FindFirst(ClaimTypes.Role)?.Value;
 
-            var card = await _context.Cards
-                .Include(c => c.Account)
-                .FirstOrDefaultAsync(c => c.Id == id && c.Account.UserId == userId);
+            var card = await _context.Cards.Include(c => c.Account)
+                .FirstOrDefaultAsync(c => c.Id == id);
 
-            if (card == null)
-                return NotFound();
+            if (card == null) return NotFound();
+
+            if (role != "Admin" && role != "Employee" && card.Account.UserId != userId)
+                return Forbid();
 
             card.Status = "Blocked";
             await _context.SaveChangesAsync();
-
             return Ok(card);
+        }
+
+        // DELETE: api/Cards/5 — только админ
+        [Authorize(Roles = "Admin")]
+        [HttpDelete("{id}")]
+        public async Task<IActionResult> DeleteCard(int id)
+        {
+            var card = await _context.Cards.FindAsync(id);
+            if (card == null) return NotFound();
+
+            _context.Cards.Remove(card);
+            await _context.SaveChangesAsync();
+            return NoContent();
         }
 
         private string GenerateCardNumber()
         {
             Random rnd = new Random();
             string num = "4276";
-            for (int i = 0; i < 3; i++)
-                num += rnd.Next(1000, 9999).ToString();
+            for (int i = 0; i < 3; i++) num += rnd.Next(1000, 9999).ToString();
             return num;
         }
 

@@ -23,6 +23,11 @@ namespace PBank.Controllers
         public async Task<ActionResult<IEnumerable<Cashback>>> GetCashbacks()
         {
             var userId = int.Parse(User.FindFirst(ClaimTypes.NameIdentifier)?.Value);
+            var role = User.FindFirst(ClaimTypes.Role)?.Value;
+
+            if (role == "Admin" || role == "Employee")
+                return await _context.Cashbacks.ToListAsync();
+
             return await _context.Cashbacks.Where(c => c.UserId == userId).ToListAsync();
         }
 
@@ -34,6 +39,17 @@ namespace PBank.Controllers
             _context.Cashbacks.Add(cashback);
             await _context.SaveChangesAsync();
             return Ok(cashback);
+        }
+
+        [Authorize(Roles = "Admin")]
+        [HttpDelete("{id}")]
+        public async Task<IActionResult> DeleteCashback(int id)
+        {
+            var cb = await _context.Cashbacks.FindAsync(id);
+            if (cb == null) return NotFound();
+            _context.Cashbacks.Remove(cb);
+            await _context.SaveChangesAsync();
+            return NoContent();
         }
     }
 }

@@ -490,7 +490,7 @@ async function deleteStock(id) {
         alert('Ошибка: ' + e.message);
     }
 }
-  
+   
 async function sendSupport() {
     const subject = document.getElementById('support-subject').value;
     const message = document.getElementById('support-message').value;

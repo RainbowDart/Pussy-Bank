@@ -10,5 +10,12 @@ namespace PBank.Data
         public DbSet<User> Users { get; set; }
         public DbSet<Account> Accounts { get; set; }
         public DbSet<Card> Cards { get; set; }
+        public DbSet<Credit> Credits { get; set; }
+        public DbSet<Transaction> Transactions { get; set; }
+        public DbSet<Cashback> Cashbacks { get; set; }
+        public DbSet<Stock> Stocks { get; set; }
+        public DbSet<BrokerAccount> BrokerAccounts { get; set; }
+        public DbSet<SupportTicket> SupportTickets { get; set; }
+
     }
 }

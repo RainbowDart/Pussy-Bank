@@ -51,6 +51,16 @@ namespace PBank.Controllers
             fromAccount.Balance -= dto.Amount;
             toAccount.Balance += dto.Amount;
 
+            var transaction = new Transaction
+            {
+                FromAccountId = fromAccount.Id,
+                ToAccountId = toAccount.Id,
+                Amount = dto.Amount,
+                Date = DateTime.UtcNow,
+                Type = "Transfer"
+            };
+            _context.Transactions.Add(transaction);
+
             await _context.SaveChangesAsync();
 
             return Ok(new

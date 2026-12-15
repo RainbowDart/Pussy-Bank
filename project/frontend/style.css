@@ -1,0 +1,392 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Tahoma, sans-serif;
+}
+
+body {
+    background: #f4f6f8;
+    color: #222;
+    font-size: 14px;
+}
+
+.screen {
+    display: none;
+}
+
+.screen.active {
+    display: block;
+}
+
+/* === АВТОРИЗАЦИЯ === */
+.auth-box {
+    width: 360px;
+    margin: 100px auto;
+    background: #fff;
+    padding: 32px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+}
+
+.auth-box h1 {
+    font-size: 28px;
+    margin-bottom: 4px;
+}
+
+.subtitle {
+    color: #666;
+    margin-bottom: 24px;
+    font-size: 13px;
+}
+
+.tabs {
+    display: flex;
+    border-bottom: 1px solid #ddd;
+    margin-bottom: 20px;
+}
+
+.tab {
+    flex: 1;
+    padding: 10px;
+    background: none;
+    border: none;
+    border-bottom: 2px solid transparent;
+    cursor: pointer;
+    color: #666;
+    font-size: 14px;
+}
+
+.tab.active {
+    color: #1a56db;
+    border-bottom-color: #1a56db;
+}
+
+.form {
+    display: none;
+    flex-direction: column;
+}
+
+.form.active {
+    display: flex;
+}
+
+.form label {
+    font-size: 12px;
+    color: #555;
+    margin-bottom: 4px;
+    margin-top: 10px;
+}
+
+.form input, .form-row input, .form-row select, .form-row textarea {
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 2px;
+    font-size: 14px;
+    background: #fff;
+}
+
+.form input:focus, .form-row input:focus, .form-row select:focus, .form-row textarea:focus {
+    outline: none;
+    border-color: #1a56db;
+}
+
+.btn {
+    padding: 10px 18px;
+    background: #1a56db;
+    color: #fff;
+    border: none;
+    border-radius: 2px;
+    cursor: pointer;
+    font-size: 14px;
+    margin-top: 16px;
+}
+
+.btn:hover {
+    background: #1445b0;
+}
+
+.btn-outline {
+    padding: 6px 14px;
+    background: transparent;
+    border: 1px solid #999;
+    border-radius: 2px;
+    cursor: pointer;
+    font-size: 13px;
+}
+
+.btn-danger {
+    background: #c62828;
+}
+
+.btn-danger:hover {
+    background: #a01e1e;
+}
+
+.btn-small {
+    padding: 6px 12px;
+    font-size: 12px;
+    margin-top: 0;
+}
+
+.error {
+    color: #c62828;
+    margin-top: 12px;
+    font-size: 13px;
+}
+
+/* === ДАШБОРД === */
+header {
+    background: #fff;
+    padding: 16px 32px;
+    border-bottom: 1px solid #ddd;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.logo {
+    font-size: 20px;
+    font-weight: 600;
+    color: #1a56db;
+}
+
+.user-block {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+main {
+    max-width: 1200px;
+    margin: 24px auto;
+    padding: 0 20px;
+}
+
+.top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #fff;
+    padding: 20px 24px;
+    border: 1px solid #ddd;
+    border-radius: 2px;
+    margin-bottom: 20px;
+}
+
+.balance-box {
+    display: flex;
+    flex-direction: column;
+}
+
+.balance-box .label {
+    font-size: 12px;
+    color: #666;
+}
+
+.balance-box .value {
+    font-size: 28px;
+    font-weight: 600;
+    color: #1a56db;
+}
+
+.nav-tabs {
+    display: flex;
+    gap: 4px;
+    border-bottom: 1px solid #ddd;
+    margin-bottom: 20px;
+}
+
+.nav-tab {
+    padding: 10px 18px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 14px;
+    color: #666;
+    border-bottom: 2px solid transparent;
+}
+
+.nav-tab.active {
+    color: #1a56db;
+    border-bottom-color: #1a56db;
+}
+
+.panel {
+    display: none;
+    background: #fff;
+    padding: 24px;
+    border: 1px solid #ddd;
+    border-radius: 2px;
+}
+
+.panel.active {
+    display: block;
+}
+
+.panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid #eee;
+}
+
+.panel-header h2 {
+    font-size: 18px;
+}
+
+.list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 14px;
+}
+
+.item {
+    background: #fafafa;
+    border: 1px solid #e0e0e0;
+    border-left: 3px solid #1a56db;
+    padding: 14px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.item .info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.item .title {
+    font-weight: 600;
+    font-size: 15px;
+}
+
+.item .meta {
+    font-size: 12px;
+    color: #666;
+}
+
+.card-item {
+    background: #1e3a8a;
+    color: #fff;
+    padding: 20px;
+    border-radius: 2px;
+    min-height: 150px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.card-item .number {
+    font-family: monospace;
+    font-size: 18px;
+    letter-spacing: 2px;
+}
+
+.card-item .holder {
+    font-size: 12px;
+    text-transform: uppercase;
+}
+
+.card-item .status {
+    font-size: 12px;
+    padding: 2px 8px;
+    background: rgba(255,255,255,0.15);
+    display: inline-block;
+}
+
+.form-row {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 16px;
+}
+
+.form-row label {
+    font-size: 12px;
+    color: #555;
+}
+
+.status {
+    margin-top: 10px;
+    font-size: 13px;
+}
+
+/* === МОДАЛКА === */
+.modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.5);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+}
+
+.modal.active {
+    display: flex;
+}
+
+.modal-box {
+    background: #fff;
+    width: 400px;
+    border: 1px solid #ccc;
+    border-radius: 2px;
+}
+
+.modal-header {
+    padding: 16px;
+    border-bottom: 1px solid #eee;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.modal-header h3 {
+    font-size: 16px;
+}
+ 
+.modal-close {
+    background: none;
+    border: none;
+    font-size: 22px;
+    cursor: pointer;
+    color: #666;
+    line-height: 1;
+}
+
+.modal-body {
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+}
+
+.modal-body label {
+    font-size: 12px;
+    color: #555;
+    margin-bottom: 4px;
+    margin-top: 10px;
+}
+
+.modal-body input, .modal-body select {
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 2px;
+    font-size: 14px;
+}
+
+.modal-body .btn {
+    margin-top: 20px;
+}

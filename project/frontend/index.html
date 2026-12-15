@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>P-Bank</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- Экран входа -->
+<div id="auth-screen" class="screen active">
+    <div class="auth-box">
+        <h1>P-Bank</h1>
+        <p class="subtitle">Система управления банковскими продуктами</p>
+
+        <div class="tabs">
+            <button class="tab active" data-tab="login">Вход</button>
+            <button class="tab" data-tab="register">Регистрация</button>
+        </div>
+
+        <div id="login-form" class="form active">
+            <label>Email</label>
+            <input type="email" id="login-email">
+            <label>Пароль</label>
+            <input type="password" id="login-password">
+            <button class="btn" onclick="login()">Войти</button>
+        </div>
+
+        <div id="register-form" class="form">
+            <label>ФИО</label>
+            <input type="text" id="reg-name">
+            <label>Email</label>
+            <input type="email" id="reg-email">
+            <label>Пароль</label>
+            <input type="password" id="reg-password">
+            <button class="btn" onclick="register()">Зарегистрироваться</button>
+        </div>
+
+        <p id="auth-error" class="error"></p>
+    </div>
+</div>
+
+<!-- Основной экран -->
+<div id="dashboard-screen" class="screen">
+    <header>
+        <div class="logo">P-Bank</div>
+        <div class="user-block">
+            <span id="user-name"></span>
+            <button class="btn-outline" onclick="logout()">Выйти</button>
+        </div>
+    </header>
+
+    <main>
+        <div class="top-bar">
+            <div class="balance-box">
+                <span class="label">Общий баланс</span>
+                <span class="value" id="total-balance">0 ₽</span>
+            </div>
+            <button class="btn" onclick="loadAllData()">Обновить данные</button>
+        </div>
+
+        <nav class="nav-tabs">
+            <button class="nav-tab active" data-section="accounts">Счета</button>
+            <button class="nav-tab" data-section="cards">Карты</button>
+            <button class="nav-tab" data-section="transfers">Переводы</button>
+            <button class="nav-tab" data-section="credits">Кредиты</button>
+            <button class="nav-tab" data-section="transactions">История</button>
+            <button class="nav-tab" data-section="cashbacks">Кэшбек</button>
+            <button class="nav-tab" data-section="stocks">Акции</button>
+            <button class="nav-tab" data-section="support">Поддержка</button>
+        </nav>
+
+        <!-- Счета -->
+        <section id="accounts" class="panel active">
+            <div class="panel-header">
+                <h2>Счета</h2>
+                <button class="btn" onclick="openAccountForm()">Открыть счёт</button>
+            </div>
+            <div id="accounts-list" class="list"></div>
+        </section>
+
+        <!-- Карты -->
+        <section id="cards" class="panel">
+            <div class="panel-header">
+                <h2>Карты</h2>
+                <button class="btn" onclick="openCardForm()">Выпустить карту</button>
+            </div>
+            <div id="cards-list" class="grid"></div>
+        </section>
+
+        <!-- Переводы -->
+        <section id="transfers" class="panel">
+            <div class="panel-header">
+                <h2>Переводы</h2>
+            </div>
+            <div class="form-row">
+                <label>Счёт списания</label>
+                <select id="from-account"></select>
+                <label>Счёт зачисления</label>
+                <select id="to-account"></select>
+                <label>Сумма</label>
+                <input type="number" id="transfer-amount" min="1">
+                <button class="btn" onclick="makeTransfer()">Перевести</button>
+            </div>
+            <p id="transfer-result" class="status"></p>
+        </section>
+
+        <!-- Кредиты -->
+        <section id="credits" class="panel">
+            <div class="panel-header">
+                <h2>Кредиты</h2>
+                <button class="btn" onclick="openCreditForm()">Взять кредит</button>
+            </div>
+            <div id="credits-list" class="list"></div>
+        </section>
+
+        <!-- История -->
+        <section id="transactions" class="panel">
+            <div class="panel-header">
+                <h2>История операций</h2>
+            </div>
+            <div id="transactions-list" class="list"></div>
+        </section>
+
+        <!-- Кэшбек -->
+        <section id="cashbacks" class="panel">
+            <div class="panel-header">
+                <h2>Кэшбек</h2>
+                <button class="btn" onclick="openCashbackForm()">Настроить кэшбек</button>
+            </div>
+            <div id="cashbacks-list" class="list"></div>
+        </section>
+
+        <!-- Акции -->
+        <section id="stocks" class="panel">
+            <div class="panel-header">
+                <h2>Акции</h2>
+                <button class="btn" onclick="openStockForm()">Добавить акцию</button>
+            </div>
+            <div id="stocks-list" class="list"></div>
+        </section>
+ 
+        <!-- Поддержка -->
+        <section id="support" class="panel">
+            <div class="panel-header">
+                <h2>Поддержка</h2>
+            </div>
+            <div class="form-row">
+                <label>Тема</label>
+                <input type="text" id="support-subject">
+                <label>Сообщение</label>
+                <textarea id="support-message"></textarea>
+                <button class="btn" onclick="sendSupport()">Отправить</button>
+            </div>
+            <div id="support-list" class="list"></div>
+        </section>
+    </main>
+</div>
+
+<!-- Модальное окно -->
+<div id="modal" class="modal">
+    <div class="modal-box">
+        <div class="modal-header">
+            <h3 id="modal-title"></h3>
+            <button class="modal-close" onclick="closeModal()">×</button>
+        </div>
+        <div id="modal-body" class="modal-body"></div>
+    </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

@@ -14,14 +14,13 @@ namespace PBank.Models
         [ForeignKey("AccountId")]
         public Account? Account { get; set; }
 
-        [Required]
-        public string CardNumber { get; set; } = string.Empty; 
+        public string CardNumber { get; set; } = string.Empty;
 
         public string CardHolder { get; set; } = string.Empty;
 
-        public string ExpiryDate { get; set; } = string.Empty; 
+        public string ExpiryDate { get; set; } = string.Empty;
 
-        public string CVV { get; set; } = string.Empty; 
+        public string CVV { get; set; } = string.Empty;
 
         public string Status { get; set; } = "Active";
     }

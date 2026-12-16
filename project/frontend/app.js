@@ -109,13 +109,14 @@ function showDashboard() {
 // === ЗАГРУЗКА ДАННЫХ ===
 async function loadAllData() {
     try {
-        const [accounts, cards, credits, transactions, cashbacks, stocks, support] = await Promise.all([
+        const [accounts, cards, credits, transactions, cashbacks, stocks, portfolio, support] = await Promise.all([
             apiCall('/Accounts'),
             apiCall('/Cards'),
             apiCall('/Credits'),
             apiCall('/Transactions'),
             apiCall('/Cashbacks'),
             apiCall('/Stocks'),
+            apiCall('/Stocks/portfolio'),
             apiCall('/Support')
         ]);
         renderAccounts(accounts);
@@ -124,6 +125,7 @@ async function loadAllData() {
         renderTransactions(transactions);
         renderCashbacks(cashbacks);
         renderStocks(stocks);
+        renderPortfolio(portfolio);
         renderSupport(support);
     } catch (e) {
         console.error(e);
@@ -267,6 +269,36 @@ function renderStocks(stocks) {
                 </div>
                 <div style="text-align:right">
                     <div class="title">${s.price} ₽</div>
+                    <div style="display:flex;gap:6px;margin-top:6px">
+                        <button class="btn btn-small" onclick="openBuyStockForm(${s.id}, '${s.ticker}', ${s.price})">Купить</button>
+                        ${delBtn}
+                    </div>
+                </div>
+            </div>
+        `;
+    });
+}
+
+function renderPortfolio(items) {
+    const list = document.getElementById('portfolio-list');
+    list.innerHTML = '';
+    if (!items || items.length === 0) {
+        list.innerHTML = `<div class="meta">Портфель пуст</div>`;
+        return;
+    }
+    items.forEach(p => {
+        const profitClass = p.profit >= 0 ? '#2e7d32' : '#c62828';
+        const delBtn = currentUserRole === 'Admin'
+            ? `<button class="btn btn-small btn-danger" onclick="deletePortfolioItem(${p.id})">Удалить</button>`
+            : '';
+        list.innerHTML += `
+            <div class="item">
+                <div class="info">
+                    <div class="title">${p.ticker} — ${p.companyName}</div>
+                    <div class="meta">${p.quantity} шт. • средняя ${p.averagePrice.toFixed(2)} ₽ • текущая ${p.currentPrice.toFixed(2)} ₽</div>
+                </div>
+                <div style="text-align:right">
+                    <div class="title" style="color:${profitClass}">${p.profit.toFixed(2)} ₽</div>
                     ${delBtn}
                 </div>
             </div>
@@ -535,6 +567,43 @@ async function deleteStock(id) {
     if (!confirm('Удалить акцию?')) return;
     try {
         await apiCall(`/Stocks/${id}`, 'DELETE');
+        loadAllData();
+    } catch (e) {
+        alert('Ошибка: ' + e.message);
+    }
+}
+
+function openBuyStockForm(stockId, ticker, price) {
+    const accountsHtml = Array.from(document.getElementById('from-account').options)
+        .map(o => `<option value="${o.value}">${o.text}</option>`).join('');
+    openModal(`Купить ${ticker}`, `
+        <label>Счёт списания</label>
+        <select id="buy-account">${accountsHtml}</select>
+        <label>Цена за шт.</label>
+        <input type="number" id="buy-price" value="${price}" disabled>
+        <label>Количество</label>
+        <input type="number" id="buy-quantity" value="1" min="1">
+        <button class="btn" onclick="buyStock(${stockId})">Купить</button>
+    `);
+}
+
+async function buyStock(stockId) {
+    const accountId = parseInt(document.getElementById('buy-account').value);
+    const quantity = parseInt(document.getElementById('buy-quantity').value);
+    try {
+        const res = await apiCall('/Stocks/buy', 'POST', { stockId, accountId, quantity });
+        alert(res.message);
+        closeModal();
+        loadAllData();
+    } catch (e) {
+        alert('Ошибка: ' + e.message);
+    }
+}
+
+async function deletePortfolioItem(id) {
+    if (!confirm('Удалить позицию портфеля?')) return;
+    try {
+        await apiCall(`/Stocks/portfolio/${id}`, 'DELETE');
         loadAllData();
     } catch (e) {
         alert('Ошибка: ' + e.message);

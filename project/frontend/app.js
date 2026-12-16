@@ -467,24 +467,28 @@ async function deleteCredit(id) {
 
 async function openCashbackForm() {
     const categories = await apiCall('/Cashbacks/categories');
-    const optionsHtml = categories.map(c =>
-        `<option value="${c.id}">${c.name} — ${c.percent}%</option>`
-    ).join('');
+    const myCashbacks = await apiCall('/Cashbacks');
+    const activeIds = myCashbacks.map(c => c.categoryId);
 
-    openModal('Настроить кэшбек', `
+    const optionsHtml = categories.map(c => {
+        const isActive = activeIds.includes(c.id);
+        return `<option value="${c.id}" ${isActive ? 'disabled' : ''}>${c.name} — ${c.percent}%${isActive ? ' (подключено)' : ''}</option>`;
+    }).join('');
+
+    openModal('Выбрать кэшбек', `
         <label>Категория</label>
         <select id="cb-category">${optionsHtml}</select>
-        <label>Начальный баланс (необязательно)</label>
-        <input type="number" id="cb-balance" value="0">
-        <button class="btn" onclick="createCashback()">Сохранить</button>
+        <p class="meta" style="margin-top:8px;font-size:12px;color:#666">
+            Кэшбэк начисляется автоматически при тратах в выбранной категории.
+        </p>
+        <button class="btn" onclick="createCashback()">Подключить</button>
     `);
 }
 
 async function createCashback() {
     const categoryId = parseInt(document.getElementById('cb-category').value);
-    const balance = parseFloat(document.getElementById('cb-balance').value) || 0;
     try {
-        await apiCall('/Cashbacks', 'POST', { categoryId, balance });
+        await apiCall('/Cashbacks', 'POST', { categoryId, balance: 0 });
         closeModal();
         loadAllData();
     } catch (e) {

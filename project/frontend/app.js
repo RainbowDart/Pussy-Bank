@@ -29,31 +29,41 @@ async function apiCall(endpoint, method = 'GET', body = null) {
     if (token) headers['Authorization'] = `Bearer ${token}`;
     const options = { method, headers };
     if (body) options.body = JSON.stringify(body);
+
     const res = await fetch(`${API_URL}${endpoint}`, options);
+    const text = await res.text();
+
     if (!res.ok) {
-        const text = await res.text();
         throw new Error(text || 'Ошибка запроса');
     }
-    if (res.status === 204) return null;
-    return await res.json();
+
+    if (!text) return null;
+
+    try {
+        return JSON.parse(text);
+    } catch {
+        return null;
+    }
 }
 
 // === АВТОРИЗАЦИЯ ===
-async function login() {
-    const email = document.getElementById('login-email').value;
-    const password = document.getElementById('login-password').value;
+async function login(emailOverride = null, passwordOverride = null) {
+    const email = emailOverride || document.getElementById('login-email').value;
+    const password = passwordOverride || document.getElementById('login-password').value;
     try {
         const data = await apiCall('/Auth/login', 'POST', { email, password });
         token = data.token;
         localStorage.setItem('token', token);
 
         const payload = JSON.parse(atob(token.split('.')[1]));
-        currentUser = {
-            name: payload['http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name'] || payload.name
-        };
+        const rawName = payload['http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name'] || payload.name || '';
+        const bytes = new Uint8Array([...rawName].map(c => c.charCodeAt(0)));
+        const decoder = new TextDecoder('utf-8');
+        currentUser = { name: decoder.decode(bytes) };
         currentUserRole = payload['http://schemas.microsoft.com/ws/2008/06/identity/claims/role'] || 'User';
         localStorage.setItem('user', JSON.stringify(currentUser));
 
+        document.getElementById('auth-error').textContent = '';
         showDashboard();
     } catch (e) {
         document.getElementById('auth-error').textContent = 'Неверный email или пароль';
@@ -66,9 +76,9 @@ async function register() {
     const password = document.getElementById('reg-password').value;
     try {
         await apiCall('/Auth/register', 'POST', { email, password, fullName });
-        await login();
+        await login(email, password);
     } catch (e) {
-        document.getElementById('auth-error').textContent = 'Ошибка регистрации';
+        document.getElementById('auth-error').textContent = 'Ошибка регистрации: ' + e.message;
     }
 }
 
@@ -86,6 +96,13 @@ function showDashboard() {
     document.getElementById('auth-screen').classList.remove('active');
     document.getElementById('dashboard-screen').classList.add('active');
     document.getElementById('user-name').textContent = currentUser?.name || '';
+
+    if (currentUserRole === 'Admin') {
+        const adminTab = document.getElementById('admin-tab');
+        if (adminTab) adminTab.style.display = 'block';
+        loadUsers();
+    }
+
     loadAllData();
 }
 
@@ -218,11 +235,13 @@ function renderCashbacks(cashbacks) {
         const delBtn = currentUserRole === 'Admin'
             ? `<button class="btn btn-small btn-danger" onclick="deleteCashback(${c.id})">Удалить</button>`
             : '';
+        const categoryName = c.category ? c.category.name : 'Категория';
+        const categoryPercent = c.category ? c.category.percent : 0;
         list.innerHTML += `
             <div class="item">
                 <div class="info">
-                    <div class="title">${c.category}</div>
-                    <div class="meta">Кэшбек: ${c.percent}%</div>
+                    <div class="title">${categoryName}</div>
+                    <div class="meta">Кэшбек: ${categoryPercent}%</div>
                 </div>
                 <div style="text-align:right">
                     <div class="title">${c.balance} ₽</div>
@@ -272,6 +291,27 @@ function renderSupport(tickets) {
                     <div class="meta">${t.status}</div>
                     ${delBtn}
                 </div>
+            </div>
+        `;
+    });
+}
+
+function renderUsers(users) {
+    const list = document.getElementById('users-list');
+    if (!list) return;
+    list.innerHTML = '';
+    users.forEach(u => {
+        list.innerHTML += `
+            <div class="item">
+                <div class="info">
+                    <div class="title">${u.fullName} (ID: ${u.id})</div>
+                    <div class="meta">${u.email} • ${u.role}</div>
+                </div>
+                <select onchange="changeRole(${u.id}, this.value)">
+                    <option value="User" ${u.role === 'User' ? 'selected' : ''}>User</option>
+                    <option value="Employee" ${u.role === 'Employee' ? 'selected' : ''}>Employee</option>
+                    <option value="Admin" ${u.role === 'Admin' ? 'selected' : ''}>Admin</option>
+                </select>
             </div>
         `;
     });
@@ -333,7 +373,8 @@ async function deleteAccount(id) {
 }
 
 function openCardForm() {
-    const accountsHtml = Array.from(document.getElementById('from-account').options).map(o => `<option value="${o.value}">${o.text}</option>`).join('');
+    const accountsHtml = Array.from(document.getElementById('from-account').options)
+        .map(o => `<option value="${o.value}">${o.text}</option>`).join('');
     openModal('Выпустить карту', `
         <label>Счёт для привязки</label>
         <select id="card-account">${accountsHtml}</select>
@@ -424,21 +465,26 @@ async function deleteCredit(id) {
     }
 }
 
-function openCashbackForm() {
+async function openCashbackForm() {
+    const categories = await apiCall('/Cashbacks/categories');
+    const optionsHtml = categories.map(c =>
+        `<option value="${c.id}">${c.name} — ${c.percent}%</option>`
+    ).join('');
+
     openModal('Настроить кэшбек', `
         <label>Категория</label>
-        <input type="text" id="cb-category" value="Супермаркеты">
-        <label>Процент</label>
-        <input type="number" id="cb-percent" value="5">
+        <select id="cb-category">${optionsHtml}</select>
+        <label>Начальный баланс (необязательно)</label>
+        <input type="number" id="cb-balance" value="0">
         <button class="btn" onclick="createCashback()">Сохранить</button>
     `);
 }
 
 async function createCashback() {
-    const category = document.getElementById('cb-category').value;
-    const percent = parseFloat(document.getElementById('cb-percent').value);
+    const categoryId = parseInt(document.getElementById('cb-category').value);
+    const balance = parseFloat(document.getElementById('cb-balance').value) || 0;
     try {
-        await apiCall('/Cashbacks', 'POST', { category, percent, balance: 0 });
+        await apiCall('/Cashbacks', 'POST', { categoryId, balance });
         closeModal();
         loadAllData();
     } catch (e) {
@@ -490,7 +536,7 @@ async function deleteStock(id) {
         alert('Ошибка: ' + e.message);
     }
 }
-   
+
 async function sendSupport() {
     const subject = document.getElementById('support-subject').value;
     const message = document.getElementById('support-message').value;
@@ -513,6 +559,16 @@ async function deleteSupport(id) {
     } catch (e) {
         alert('Ошибка: ' + e.message);
     }
+}
+
+async function loadUsers() {
+    const users = await apiCall('/Users');
+    renderUsers(users);
+}
+
+async function changeRole(userId, role) {
+    await apiCall(`/Users/${userId}/role`, 'PATCH', { role });
+    loadUsers();
 }
 
 // === СТАРТ ===

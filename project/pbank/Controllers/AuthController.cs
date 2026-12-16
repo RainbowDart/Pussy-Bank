@@ -29,7 +29,7 @@ namespace PBank.Controllers
                 Email = dto.Email,
                 PasswordHash = BCrypt.Net.BCrypt.HashPassword(dto.Password),
                 FullName = dto.FullName,
-                Role = "Admin" 
+                Role = "User" 
             };
 
             _context.Users.Add(user);

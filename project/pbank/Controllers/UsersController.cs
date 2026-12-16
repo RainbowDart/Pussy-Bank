@@ -81,5 +81,26 @@ namespace PBank.Controllers
             await _context.SaveChangesAsync();
             return NoContent();
         }
+
+        // PATCH: api/Users/5/role — только админ
+        [Authorize(Roles = "Admin")]
+        [HttpPatch("{id}/role")]
+        public async Task<IActionResult> ChangeRole(int id, [FromBody] RoleDto dto)
+        {
+            var user = await _context.Users.FindAsync(id);
+            if (user == null) return NotFound();
+
+            if (dto.Role != "User" && dto.Role != "Employee" && dto.Role != "Admin")
+                return BadRequest("Недопустимая роль");
+
+            user.Role = dto.Role;
+            await _context.SaveChangesAsync();
+            return Ok(user);
+        }
+    }
+
+    public class RoleDto
+    {
+        public string Role { get; set; } = string.Empty;
     }
 }

@@ -23,7 +23,7 @@ namespace PBank.Models
         [Required]
         public int Quantity { get; set; }
 
-        public decimal AveragePrice { get; set; }
+        public decimal AveragePrice { get; set; } 
 
         public DateTime PurchasedAt { get; set; } = DateTime.UtcNow;
     }

@@ -11,7 +11,7 @@ namespace PBank.Controllers
     [Authorize]
     public class UsersController : ControllerBase
     {
-        private readonly AppDbContext _context;
+        private readonly AppDbContext _context; 
 
         public UsersController(AppDbContext context)
         {

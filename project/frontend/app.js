@@ -361,19 +361,72 @@ function renderCards(cards) {
         const delBtn = currentUserRole === 'Admin'
             ? `<button class="btn btn-small btn-danger" onclick="deleteCard(${c.id})">Удалить</button>`
             : '';
+        const design = c.design || 'classic';
         grid.innerHTML += `
-            <div class="card-item">
-                <div><div class="status">${c.status}</div></div>
+            <div class="card-item card-design-${design}">
+                <div style="display:flex;justify-content:space-between;align-items:center">
+                    <div class="status">${c.status}</div>
+                    <span style="font-size:11px;opacity:0.8">${design.toUpperCase()}</span>
+                </div>
                 <div class="number">${c.cardNumber.replace(/(\d{4})/g, '$1 ').trim()}</div>
                 <div>
                     <div class="holder">${c.cardHolder}</div>
                     <div style="font-size:12px">${c.expiryDate}</div>
+                    <div class="card-cvv">
+                        <span>CVV:</span>
+                        <span class="cvv-value" id="cvv-${c.id}">•••</span>
+                        <button type="button" onclick="toggleCvv(${c.id}, '${c.cvv}')">👁</button>
+                    </div>
                 </div>
-                <button class="btn btn-small btn-danger" onclick="blockCard(${c.id})">Заблокировать</button>
-                ${delBtn}
+                <div class="card-actions">
+                    <button class="btn btn-small" onclick="openCardDesignForm(${c.id}, '${design}')">Дизайн</button>
+                    <button class="btn btn-small btn-danger" onclick="blockCard(${c.id})">Блокировать</button>
+                    ${delBtn}
+                </div>
             </div>
         `;
     });
+}
+
+function toggleCvv(cardId, cvv) {
+    const el = document.getElementById('cvv-' + cardId);
+    if (!el) return;
+    if (el.textContent === '•••') {
+        el.textContent = cvv;
+        setTimeout(() => {
+            if (el.textContent === cvv) el.textContent = '•••';
+        }, 10000);
+    } else {
+        el.textContent = '•••';
+    }
+}
+
+function openCardDesignForm(cardId, currentDesign) {
+    const designs = [
+        { key: 'classic', name: 'Классика' },
+        { key: 'dark', name: 'Тёмная' },
+        { key: 'gradient', name: 'Градиент' },
+        { key: 'gold', name: 'Золото' }
+    ];
+    const options = designs.map(d =>
+        `<option value="${d.key}" ${d.key === currentDesign ? 'selected' : ''}>${d.name}</option>`
+    ).join('');
+    openModal('Дизайн карты', `
+        <label>Выберите дизайн</label>
+        <select id="card-design-select">${options}</select>
+        <button class="btn" onclick="changeCardDesign(${cardId})">Применить</button>
+    `);
+}
+
+async function changeCardDesign(cardId) {
+    const design = document.getElementById('card-design-select').value;
+    try {
+        await apiCall(`/Cards/${cardId}/design`, 'PATCH', { design });
+        closeModal();
+        loadAllData();
+    } catch (e) {
+        alert('Ошибка: ' + e.message);
+    }
 }
 
 function renderCredits(credits) {

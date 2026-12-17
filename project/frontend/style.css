@@ -682,3 +682,44 @@ textarea { min-height: 90px; resize: vertical; }
     .sidebar { display: none; }
     .panel-grid { grid-template-columns: 1fr; }
 }
+
+/* === ДИЗАЙНЫ КАРТ === */
+.card-item.card-design-classic {
+    background: linear-gradient(135deg, #1e3a8a, #0f2a6b);
+}
+.card-item.card-design-dark {
+    background: linear-gradient(135deg, #0b1220, #1a2740);
+}
+.card-item.card-design-gradient {
+    background: linear-gradient(135deg, #7c3aed, #2563eb);
+}
+.card-item.card-design-gold {
+    background: linear-gradient(135deg, #92400e, #b45309);
+}
+
+.card-cvv {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    margin-top: 4px;
+}
+.card-cvv .cvv-value {
+    font-family: monospace;
+    letter-spacing: 1px;
+}
+.card-cvv button {
+    background: transparent;
+    border: 1px solid rgba(255,255,255,0.3);
+    color: #fff;
+    border-radius: 3px;
+    cursor: pointer;
+    font-size: 11px;
+    padding: 2px 6px;
+}
+.card-actions {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-top: 8px;
+}

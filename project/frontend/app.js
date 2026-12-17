@@ -33,17 +33,18 @@ function changeTheme(theme) {
 
 // === ВКЛАДКИ АВТОРИЗАЦИИ ===
 function switchTab(name) {
-    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
     document.querySelectorAll('.form').forEach(f => f.classList.remove('active'));
 
-    const tab = document.querySelector(`.tab[data-tab="${name}"]`);
-    if (tab) tab.classList.add('active');
+    document.querySelectorAll('.tab').forEach(t => {
+        t.classList.toggle('active', t.dataset.tab === name);
+    });
 
     const form = document.getElementById(name + '-form');
     if (form) form.classList.add('active');
 
     updatePromo(name);
-    document.getElementById('auth-error').textContent = '';
+    const err = document.getElementById('auth-error');
+    if (err) err.textContent = '';
 }
 
 function updatePromo(name) {

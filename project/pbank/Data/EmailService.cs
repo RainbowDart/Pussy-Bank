@@ -22,6 +22,7 @@ namespace PBank.Data
 
         public async Task SendCode(string toEmail, string code)
         {
+            // Если SMTP не настроен — просто пишем код в консоль (для локального теста)
             if (string.IsNullOrWhiteSpace(_password) ||
                 _password.Contains("ВСТАВЬ"))
             {
@@ -42,6 +43,9 @@ namespace PBank.Data
                 };
 
                 using var client = new SmtpClient();
+                client.Timeout = 10000;
+                client.CheckCertificateRevocation = false;
+
                 await client.ConnectAsync(_host, _port, SecureSocketOptions.StartTls);
                 await client.AuthenticateAsync(_email, _password);
                 await client.SendAsync(message);

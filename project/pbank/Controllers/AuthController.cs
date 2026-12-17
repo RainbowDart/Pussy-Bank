@@ -65,8 +65,7 @@ namespace PBank.Controllers
             }
 
             await _context.SaveChangesAsync();
-            await _emailService.SendCode(dto.Email, code);
-
+            _ = Task.Run(() => _emailService.SendCode(dto.Email, code));
             return Ok(new { message = "Код подтверждения отправлен на почту (действует 15 минут)" });
         }
 
@@ -123,8 +122,7 @@ namespace PBank.Controllers
             pending.ExpiresAt = DateTime.UtcNow.AddMinutes(15);
             await _context.SaveChangesAsync();
 
-            await _emailService.SendCode(dto.Email, code);
-
+            _ = Task.Run(() => _emailService.SendCode(dto.Email, code));
             return Ok(new { message = "Код отправлен повторно (действует 15 минут)" });
         }
 

@@ -146,10 +146,59 @@ async function register() {
         pendingEmail = email;
         pendingPassword = password;
         document.getElementById('confirm-code').value = '';
+        resetResendButton();
         switchTab('confirm');
     } catch (e) {
         document.getElementById('auth-error').textContent = 'Ошибка регистрации: ' + e.message;
     }
+}
+
+
+
+async function resendCode() {
+    if (!pendingEmail) {
+        setResendStatus('Сначала зарегистрируйтесь или укажите email', true);
+        return;
+    }
+    const btn = document.getElementById('resend-btn');
+    if (btn.disabled) return;
+    btn.disabled = true;
+    try {
+        const res = await apiCall('/Auth/resend', 'POST', { email: pendingEmail });
+        setResendStatus(res?.message || 'Код отправлен повторно', false);
+        let sec = 30;
+        const timer = setInterval(() => {
+            sec--;
+            if (sec <= 0) {
+                clearInterval(timer);
+                btn.disabled = false;
+                btn.textContent = 'Отправить код повторно';
+            } else {
+                btn.textContent = `Отправить код повторно (${sec})`;
+            }
+        }, 1000);
+    } catch (e) {
+        btn.disabled = false;
+        setResendStatus('Ошибка: ' + e.message, true);
+    }
+}
+
+function resetResendButton() {
+    const btn = document.getElementById('resend-btn');
+    if (btn) {
+        btn.disabled = false;
+        btn.textContent = 'Отправить код повторно';
+    }
+    setResendStatus('', false);
+}
+
+function setResendStatus(text, isError) {
+    const el = document.getElementById('resend-status');
+    if (!el) return;
+    el.textContent = text || '';
+    el.style.color = isError ? 'var(--danger)' : 'var(--success)';
+    el.style.marginTop = '8px';
+    el.style.fontSize = '12px';
 }
 
 async function confirmEmail() {

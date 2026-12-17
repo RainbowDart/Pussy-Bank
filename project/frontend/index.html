@@ -79,6 +79,8 @@
                     <label>КОД ПОДТВЕРЖДЕНИЯ</label>
                     <input type="text" id="confirm-code" placeholder="123456" maxlength="6">
                     <button class="btn" onclick="confirmEmail()">Подтвердить</button>
+                    <button class="btn-outline" id="resend-btn" onclick="resendCode()" style="margin-top:10px;width:100%">Отправить код повторно</button>
+                    <p id="resend-status" class="status"></p>
                     <p class="form-switch">Не пришло письмо? <a href="#" onclick="backToLogin();return false;">Назад ко входу</a></p>
                 </div>
 

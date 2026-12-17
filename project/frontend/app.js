@@ -2,6 +2,8 @@ const API_URL = 'http://localhost:5088/api';
 let token = localStorage.getItem('token') || '';
 let currentUser = localStorage.getItem('user') ? JSON.parse(localStorage.getItem('user')) : null;
 let currentUserRole = 'User';
+let pendingEmail = '';
+let pendingPassword = '';
 
 const SECTION_META = {
     accounts:     { title: 'Счета',        sub: 'Остатки, реквизиты и открытие нового счёта' },
@@ -32,10 +34,13 @@ function changeTheme(theme) {
 function switchTab(name) {
     document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
     document.querySelectorAll('.form').forEach(f => f.classList.remove('active'));
+
     const tab = document.querySelector(`.tab[data-tab="${name}"]`);
     if (tab) tab.classList.add('active');
+
     const form = document.getElementById(name + '-form');
     if (form) form.classList.add('active');
+
     updatePromo(name);
     document.getElementById('auth-error').textContent = '';
 }
@@ -46,11 +51,17 @@ function updatePromo(name) {
     const sub = document.getElementById('promo-sub');
     const footerMode = document.getElementById('promo-footer-mode');
     if (!tag) return;
+
     if (name === 'register') {
         tag.textContent = 'НОВЫЙ КЛИЕНТ';
         title.innerHTML = 'Доступ к банку<br>за пару минут.';
         sub.textContent = 'Создайте учётную запись, чтобы открывать счета, выпускать карты и управлять финансами.';
         footerMode.textContent = 'РЕГИСТРАЦИЯ';
+    } else if (name === 'confirm') {
+        tag.textContent = 'ПОДТВЕРЖДЕНИЕ';
+        title.innerHTML = 'Один шаг<br>до доступа.';
+        sub.textContent = 'Введите код из письма, чтобы активировать аккаунт и войти в клиентский кабинет.';
+        footerMode.textContent = 'EMAIL-ПОДТВЕРЖДЕНИЕ';
     } else {
         tag.textContent = 'ЧАСТНЫЙ КАБИНЕТ';
         title.innerHTML = 'Банк, который<br>работает в вашем ритме.';
@@ -132,10 +143,33 @@ async function register() {
     const password = document.getElementById('reg-password').value;
     try {
         await apiCall('/Auth/register', 'POST', { email, password, fullName });
-        await login(email, password);
+        pendingEmail = email;
+        pendingPassword = password;
+        document.getElementById('confirm-code').value = '';
+        switchTab('confirm');
     } catch (e) {
         document.getElementById('auth-error').textContent = 'Ошибка регистрации: ' + e.message;
     }
+}
+
+async function confirmEmail() {
+    const code = document.getElementById('confirm-code').value.trim();
+    if (!code) {
+        document.getElementById('auth-error').textContent = 'Введите код';
+        return;
+    }
+    try {
+        await apiCall('/Auth/confirm', 'POST', { email: pendingEmail, code });
+        await login(pendingEmail, pendingPassword);
+    } catch (e) {
+        document.getElementById('auth-error').textContent = 'Ошибка подтверждения: ' + e.message;
+    }
+}
+
+function backToLogin() {
+    pendingEmail = '';
+    pendingPassword = '';
+    switchTab('login');
 }
 
 function logout() {
@@ -439,7 +473,6 @@ function closeModal() {
 
 // === ДЕЙСТВИЯ ===
 function openAccountForm() {
-    // Оставлено для совместимости. В новом UI форма открытия счёта — в правом сайдбаре.
     openModal('Открыть счёт', `
         <label>Начальный баланс</label>
         <input type="number" id="acc-balance" value="1000">

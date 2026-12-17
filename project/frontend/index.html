@@ -14,7 +14,7 @@
         <aside class="auth-promo">
             <div class="brand">
                 <span class="brand-mark">P</span>
-                <span class="brand-name">P-BANK <small>ONLINE</small></span>
+                <span class="brand-name">P-BANK <small>DESKTOP</small></span>
             </div>
 
             <div class="promo-body">
@@ -71,6 +71,17 @@
                     <p class="form-switch">Уже есть аккаунт? <a href="#" onclick="switchTab('login');return false;">Войти</a></p>
                 </div>
 
+                <div id="confirm-form" class="form">
+                    <div class="form-kicker">ПОДТВЕРЖДЕНИЕ</div>
+                    <h2 class="form-title">Введите код из письма</h2>
+                    <p class="form-sub">Мы отправили 6-значный код на вашу почту. Введите его ниже, чтобы активировать аккаунт.</p>
+
+                    <label>КОД ПОДТВЕРЖДЕНИЯ</label>
+                    <input type="text" id="confirm-code" placeholder="123456" maxlength="6">
+                    <button class="btn" onclick="confirmEmail()">Подтвердить</button>
+                    <p class="form-switch">Не пришло письмо? <a href="#" onclick="backToLogin();return false;">Назад ко входу</a></p>
+                </div>
+
                 <p id="auth-error" class="error"></p>
             </div>
         </main>
@@ -80,11 +91,10 @@
 <!-- ==================== ОСНОВНОЙ ЭКРАН ==================== -->
 <div id="dashboard-screen" class="screen">
     <div class="app-layout">
-        <!-- Сайдбар -->
         <aside class="sidebar">
             <div class="brand">
                 <span class="brand-mark">P</span>
-                <span class="brand-name">P-BANK <small>ONLINE</small></span>
+                <span class="brand-name">P-BANK <small>DESKTOP</small></span>
             </div>
 
             <div class="sidebar-caption">
@@ -112,7 +122,6 @@
             </div>
         </aside>
 
-        <!-- Контент -->
         <main class="content">
             <header class="content-header">
                 <div>
@@ -144,7 +153,6 @@
                 </div>
             </div>
 
-            <!-- Счета -->
             <section id="accounts" class="panel active">
                 <div class="panel-grid">
                     <div class="panel-main">
@@ -179,7 +187,6 @@
                 </div>
             </section>
 
-            <!-- Карты -->
             <section id="cards" class="panel">
                 <div class="panel-header">
                     <h2>Карты</h2>
@@ -188,7 +195,6 @@
                 <div id="cards-list" class="grid"></div>
             </section>
 
-            <!-- Переводы -->
             <section id="transfers" class="panel">
                 <div class="panel-header">
                     <h2>Переводы</h2>
@@ -205,7 +211,6 @@
                 </div>
             </section>
 
-            <!-- Кредиты -->
             <section id="credits" class="panel">
                 <div class="panel-header">
                     <h2>Кредиты</h2>
@@ -214,7 +219,6 @@
                 <div id="credits-list" class="list"></div>
             </section>
 
-            <!-- История -->
             <section id="transactions" class="panel">
                 <div class="panel-header">
                     <h2>История операций</h2>
@@ -222,7 +226,6 @@
                 <div id="transactions-list" class="list"></div>
             </section>
 
-            <!-- Кешбек -->
             <section id="cashbacks" class="panel">
                 <div class="panel-header">
                     <h2>Кешбек</h2>
@@ -231,7 +234,6 @@
                 <div id="cashbacks-list" class="list"></div>
             </section>
 
-            <!-- Акции -->
             <section id="stocks" class="panel">
                 <div class="panel-header">
                     <h2>Акции</h2>
@@ -244,7 +246,6 @@
                 <div id="portfolio-list" class="list"></div>
             </section>
 
-            <!-- Поддержка -->
             <section id="support" class="panel">
                 <div class="panel-header">
                     <h2>Поддержка</h2>
@@ -259,7 +260,6 @@
                 <div id="support-list" class="list" style="margin-top:16px"></div>
             </section>
 
-            <!-- Админ -->
             <section id="admin" class="panel">
                 <div class="panel-header">
                     <h2>Управление пользователями</h2>
@@ -270,7 +270,6 @@
     </div>
 </div>
 
-<!-- Модальное окно -->
 <div id="modal" class="modal">
     <div class="modal-box">
         <div class="modal-header">

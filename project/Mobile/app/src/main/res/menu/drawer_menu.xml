@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <group android:checkableBehavior="single">
+        <item android:id="@+id/nav_accounts" android:title="Счета" />
+        <item android:id="@+id/nav_cards" android:title="Карты" />
+        <item android:id="@+id/nav_transfers" android:title="Переводы" />
+        <item android:id="@+id/nav_credits" android:title="Кредиты" />
+        <item android:id="@+id/nav_transactions" android:title="История операций" />
+        <item android:id="@+id/nav_cashbacks" android:title="Кэшбек" />
+        <item android:id="@+id/nav_stocks" android:title="Акции" />
+        <item android:id="@+id/nav_support" android:title="Поддержка" />
+        <item android:id="@+id/nav_admin" android:title="Админ-панель" android:visible="false" />
+    </group>
+</menu>

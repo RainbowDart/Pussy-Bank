@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="bg">#0E1A20</color>
+    <color name="surface">#16242C</color>
+    <color name="ink">#E7EDF1</color>
+    <color name="muted">#93A3B1</color>
+    <color name="outline">#2A3B45</color>
+    <color name="primary">#2FA3AE</color>
+    <color name="primaryDark">#1E7480</color>
+    <color name="onPrimary">#06282C</color>
+    <color name="accent">#E8B04B</color>
+    <color name="success">#58B380</color>
+    <color name="danger">#E06C5F</color>
+</resources>

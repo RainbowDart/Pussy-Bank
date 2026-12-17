@@ -1,3 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Mobile</string>
+    <string name="app_name">P-Bank</string>
+    <string name="nav_open">Открыть меню</string>
+    <string name="nav_close">Закрыть меню</string>
 </resources>

@@ -457,11 +457,13 @@ function renderTransactions(transactions) {
     const list = document.getElementById('transactions-list');
     list.innerHTML = '';
     transactions.forEach(t => {
+        const msg = t.message ? `<div class="meta">Сообщение: ${t.message}</div>` : '';
         list.innerHTML += `
             <div class="item">
                 <div class="info">
                     <div class="title">${t.type}</div>
                     <div class="meta">${new Date(t.date).toLocaleString()}</div>
+                    ${msg}
                 </div>
                 <div class="title">${t.amount} ₽</div>
             </div>

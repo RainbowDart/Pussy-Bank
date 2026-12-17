@@ -425,11 +425,12 @@ function renderCashbacks(cashbacks) {
             : '';
         const categoryName = c.category ? c.category.name : 'Категория';
         const categoryPercent = c.category ? c.category.percent : 0;
+        const week = c.weekKey ? ` • ${c.weekKey}` : '';
         list.innerHTML += `
             <div class="item">
                 <div class="info">
                     <div class="title">${categoryName}</div>
-                    <div class="meta">Кешбек: ${categoryPercent}%</div>
+                    <div class="meta">Кешбек: ${categoryPercent}%${week}</div>
                 </div>
                 <div style="text-align:right">
                     <div class="title">${c.balance} ₽</div>
@@ -674,27 +675,56 @@ async function deleteCredit(id) {
 }
 
 async function openCashbackForm() {
-    const categories = await apiCall('/Cashbacks/categories');
-    const myCashbacks = await apiCall('/Cashbacks');
-    const activeIds = myCashbacks.map(c => c.categoryId);
+    const data = await apiCall('/Cashbacks/pool');
+    const selected = data.selectedIds || [];
 
-    const optionsHtml = categories.map(c => {
-        const isActive = activeIds.includes(c.id);
-        return `<option value="${c.id}" ${isActive ? 'disabled' : ''}>${c.name} — ${c.percent}%${isActive ? ' (подключено)' : ''}</option>`;
+    const itemsHtml = data.pool.map(c => {
+        const checked = selected.includes(c.id);
+        return `
+            <label style="display:flex;align-items:center;gap:10px;margin-top:10px;font-size:13px;cursor:pointer">
+                <input type="checkbox" class="cb-checkbox" value="${c.id}" ${checked ? 'checked' : ''} onchange="limitCashbackChecks(this)">
+                <span>${c.name} — ${c.percent}%</span>
+            </label>
+        `;
     }).join('');
 
-    openModal('Выбрать кешбек', `
-        <label>Категория</label>
-        <select id="cb-category">${optionsHtml}</select>
-        <p class="form-hint" style="margin-top:8px">Кешбек начисляется автоматически при тратах в выбранной категории.</p>
-        <button class="btn" onclick="createCashback()">Подключить</button>
+    openModal(`Кэшбек на неделю ${data.weekKey}`, `
+        <p class="form-hint">Выберите 1–2 категории из пула текущей недели.</p>
+        <div id="cb-pool">${itemsHtml}</div>
+        <button class="btn" onclick="selectCashback()">Сохранить</button>
     `);
 }
 
-async function createCashback() {
-    const categoryId = parseInt(document.getElementById('cb-category').value);
-    try { await apiCall('/Cashbacks', 'POST', { categoryId, balance: 0 }); closeModal(); loadAllData(); }
-    catch (e) { alert('Ошибка: ' + e.message); }
+function limitCashbackChecks(changed) {
+    const all = document.querySelectorAll('.cb-checkbox');
+    const checked = Array.from(all).filter(x => x.checked);
+    if (checked.length > 2) {
+        changed.checked = false;
+        alert('Можно выбрать не более 2 категорий');
+    }
+}
+
+async function selectCashback() {
+    const checked = Array.from(document.querySelectorAll('.cb-checkbox'))
+        .filter(x => x.checked)
+        .map(x => parseInt(x.value));
+
+    if (checked.length === 0) {
+        alert('Выберите хотя бы одну категорию');
+        return;
+    }
+    if (checked.length > 2) {
+        alert('Можно выбрать не более 2 категорий');
+        return;
+    }
+
+    try {
+        await apiCall('/Cashbacks/select', 'POST', { categoryIds: checked });
+        closeModal();
+        loadAllData();
+    } catch (e) {
+        alert('Ошибка: ' + e.message);
+    }
 }
 
 async function deleteCashback(id) {

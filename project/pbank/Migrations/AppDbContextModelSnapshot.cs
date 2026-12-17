@@ -303,6 +303,9 @@ namespace PBank.Migrations
                     b.Property<int>("FromAccountId")
                         .HasColumnType("INTEGER");
 
+                    b.Property<string>("Message")
+                        .HasColumnType("TEXT");
+
                     b.Property<int>("ToAccountId")
                         .HasColumnType("INTEGER");
 

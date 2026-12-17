@@ -26,5 +26,7 @@ namespace PBank.Models
         public DateTime Date { get; set; } = DateTime.UtcNow;
 
         public string Type { get; set; } = "Transfer";
+
+        public string? Message { get; set; }
     }
 }

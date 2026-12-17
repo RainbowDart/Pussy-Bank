@@ -23,7 +23,6 @@ namespace PBank.Controllers
         public async Task<IActionResult> Transfer(TransferDto dto)
         {
             if (dto.Amount <= 0) return BadRequest("Сумма перевода должна быть больше нуля");
-            if (dto.FromAccountId == dto.ToAccountId) return BadRequest("Нельзя перевести на тот же счёт");
 
             var userId = int.Parse(User.FindFirst(ClaimTypes.NameIdentifier)?.Value);
 
@@ -32,8 +31,52 @@ namespace PBank.Controllers
 
             if (fromAccount == null) return BadRequest("Счёт отправителя не найден");
 
-            var toAccount = await _context.Accounts
-                .FirstOrDefaultAsync(a => a.Id == dto.ToAccountId);
+            Account? toAccount = null;
+
+            if (dto.ToAccountId.HasValue && dto.ToAccountId.Value > 0)
+            {
+                if (dto.FromAccountId == dto.ToAccountId.Value)
+                    return BadRequest("Нельзя перевести на тот же счёт");
+
+                toAccount = await _context.Accounts
+                    .FirstOrDefaultAsync(a => a.Id == dto.ToAccountId.Value);
+            }
+            else if (!string.IsNullOrWhiteSpace(dto.ToEmail))
+            {
+                var targetUser = await _context.Users
+                    .FirstOrDefaultAsync(u => u.Email == dto.ToEmail.Trim());
+
+                if (targetUser == null)
+                    return BadRequest("Пользователь с таким email не найден");
+
+                toAccount = await _context.Accounts
+                    .Where(a => a.UserId == targetUser.Id && a.Currency == fromAccount.Currency)
+                    .OrderBy(a => a.Id)
+                    .FirstOrDefaultAsync();
+
+                if (toAccount == null)
+                    return BadRequest("У получателя нет счёта в той же валюте");
+            }
+            else if (!string.IsNullOrWhiteSpace(dto.ToName))
+            {
+                var targetUser = await _context.Users
+                    .FirstOrDefaultAsync(u => u.FullName.ToLower() == dto.ToName.Trim().ToLower());
+
+                if (targetUser == null)
+                    return BadRequest("Пользователь с таким именем не найден");
+
+                toAccount = await _context.Accounts
+                    .Where(a => a.UserId == targetUser.Id && a.Currency == fromAccount.Currency)
+                    .OrderBy(a => a.Id)
+                    .FirstOrDefaultAsync();
+
+                if (toAccount == null)
+                    return BadRequest("У получателя нет счёта в той же валюте");
+            }
+            else
+            {
+                return BadRequest("Укажите счёт, email или имя получателя");
+            }
 
             if (toAccount == null) return BadRequest("Счёт получателя не найден");
             if (fromAccount.Balance < dto.Amount) return BadRequest("Недостаточно средств");
@@ -48,7 +91,8 @@ namespace PBank.Controllers
                 ToAccountId = toAccount.Id,
                 Amount = dto.Amount,
                 Date = DateTime.UtcNow,
-                Type = "Transfer"
+                Type = "Transfer",
+                Message = string.IsNullOrWhiteSpace(dto.Message) ? null : dto.Message.Trim()
             });
 
             await _context.SaveChangesAsync();
@@ -65,7 +109,10 @@ namespace PBank.Controllers
     public class TransferDto
     {
         public int FromAccountId { get; set; }
-        public int ToAccountId { get; set; }
+        public int? ToAccountId { get; set; }
+        public string? ToEmail { get; set; }
+        public string? ToName { get; set; }
         public decimal Amount { get; set; }
+        public string? Message { get; set; }
     }
 }

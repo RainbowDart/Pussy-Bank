@@ -23,5 +23,7 @@ namespace PBank.Models
         public string CVV { get; set; } = string.Empty;
 
         public string Status { get; set; } = "Active";
+
+        public string Design { get; set; } = "classic";
     }
 }

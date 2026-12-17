@@ -94,6 +94,10 @@ namespace PBank.Migrations
                         .IsRequired()
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("Design")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("ExpiryDate")
                         .IsRequired()
                         .HasColumnType("TEXT");

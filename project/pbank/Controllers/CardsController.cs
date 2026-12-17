@@ -19,7 +19,6 @@ namespace PBank.Controllers
             _context = context;
         }
 
-        // GET: api/Cards
         [HttpGet]
         public async Task<ActionResult<IEnumerable<Card>>> GetCards()
         {
@@ -33,7 +32,6 @@ namespace PBank.Controllers
                 .Where(c => c.Account.UserId == userId).ToListAsync();
         }
 
-        // POST: api/Cards
         [HttpPost]
         public async Task<ActionResult<Card>> CreateCard(Card card)
         {
@@ -50,6 +48,7 @@ namespace PBank.Controllers
             card.ExpiryDate = DateTime.Now.AddYears(3).ToString("MM/yy");
             card.CVV = GenerateCVV();
             card.Status = "Active";
+            card.Design = string.IsNullOrWhiteSpace(card.Design) ? "classic" : card.Design;
 
             _context.Cards.Add(card);
             await _context.SaveChangesAsync();
@@ -57,7 +56,6 @@ namespace PBank.Controllers
             return CreatedAtAction(nameof(GetCards), new { id = card.Id }, card);
         }
 
-        // PATCH: api/Cards/5/block
         [HttpPatch("{id}/block")]
         public async Task<IActionResult> BlockCard(int id)
         {
@@ -77,7 +75,29 @@ namespace PBank.Controllers
             return Ok(card);
         }
 
-        // DELETE: api/Cards/5 — только админ
+        [HttpPatch("{id}/design")]
+        public async Task<IActionResult> ChangeDesign(int id, [FromBody] CardDesignDto dto)
+        {
+            var userId = int.Parse(User.FindFirst(ClaimTypes.NameIdentifier)?.Value);
+            var role = User.FindFirst(ClaimTypes.Role)?.Value;
+
+            var card = await _context.Cards.Include(c => c.Account)
+                .FirstOrDefaultAsync(c => c.Id == id);
+
+            if (card == null) return NotFound();
+
+            if (role != "Admin" && role != "Employee" && card.Account.UserId != userId)
+                return Forbid();
+
+            var allowed = new[] { "classic", "dark", "gradient", "gold" };
+            if (!allowed.Contains(dto.Design))
+                return BadRequest("Недопустимый дизайн");
+
+            card.Design = dto.Design;
+            await _context.SaveChangesAsync();
+            return Ok(card);
+        }
+
         [Authorize(Roles = "Admin")]
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteCard(int id)
@@ -103,5 +123,10 @@ namespace PBank.Controllers
             Random rnd = new Random();
             return rnd.Next(100, 999).ToString();
         }
+    }
+
+    public class CardDesignDto
+    {
+        public string Design { get; set; } = "classic";
     }
 }

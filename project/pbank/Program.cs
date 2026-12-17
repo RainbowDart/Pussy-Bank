@@ -29,12 +29,15 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
                 Encoding.UTF8.GetBytes(builder.Configuration["Jwt:Key"]))
         };
     });
+
 builder.Services.AddCors(options =>
 {
-    options.AddPolicy("AllowAll", policy =>
-        policy.AllowAnyOrigin().AllowAnyMethod().AllowAnyHeader());
+    options.AddPolicy("AllowAll", p => p.AllowAnyOrigin().AllowAnyMethod().AllowAnyHeader());
 });
+
+
 builder.Services.AddControllers();
+
 
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(options =>
@@ -72,6 +75,7 @@ var app = builder.Build();
 using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+
     if (!db.CashbackCategories.Any())
     {
         db.CashbackCategories.AddRange(
@@ -79,8 +83,22 @@ using (var scope = app.Services.CreateScope())
             new CashbackCategory { Name = "Фастфуд", Percent = 3 },
             new CashbackCategory { Name = "Всё", Percent = 1 }
         );
-        db.SaveChanges();
     }
+
+    if (!db.Stocks.Any())
+    {
+        db.Stocks.AddRange(
+            new Stock { Ticker = "AAPL", CompanyName = "Apple", Price = 180 },
+            new Stock { Ticker = "MSFT", CompanyName = "Microsoft", Price = 420 },
+            new Stock { Ticker = "GOOGL", CompanyName = "Alphabet", Price = 165 },
+            new Stock { Ticker = "AMZN", CompanyName = "Amazon", Price = 185 },
+            new Stock { Ticker = "TSLA", CompanyName = "Tesla", Price = 250 },
+            new Stock { Ticker = "SBER", CompanyName = "Сбербанк", Price = 280 },
+            new Stock { Ticker = "GAZP", CompanyName = "Газпром", Price = 130 }
+        );
+    }
+
+    db.SaveChanges();
 }
 
 if (app.Environment.IsDevelopment())
@@ -90,7 +108,9 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
 app.UseCors("AllowAll");
+
 app.UseAuthentication();
 app.UseAuthorization();
 

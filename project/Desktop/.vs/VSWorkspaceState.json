@@ -1,7 +1,13 @@
 {
   "ExpandedNodes": [
-    ""
+    "",
+    "\\Converters",
+    "\\Models",
+    "\\obj",
+    "\\Services",
+    "\\Themes",
+    "\\Views"
   ],
-  "SelectedNode": "\\Desktop.slnx",
+  "SelectedNode": "\\Services\\SessionService.cs",
   "PreviewInSolutionExplorer": false
 }

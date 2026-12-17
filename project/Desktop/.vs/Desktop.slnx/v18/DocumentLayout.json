@@ -1,13 +1,13 @@
 {
   "Version": 1,
-  "WorkspaceRootPath": "C:\\Users\\\u041D\u0438\u043A\u0438\u0442\u0430\\Pussy-Bank\\project\\Desktop\\",
+  "WorkspaceRootPath": "C:\\Users\\\u041D\u0438\u043A\u0438\u0442\u0430\\Pussy-Bank\\project\\Desktop\\Desktop\\",
   "Documents": [
     {
-      "AbsoluteMoniker": "D:0:0:{F12587F4-1CA2-47E1-950F-FD1886347920}|Desktop.csproj|C:\\Users\\\u041D\u0438\u043A\u0438\u0442\u0430\\Pussy-Bank\\project\\Desktop\\mainwindow.xaml||{F11ACC28-31D1-4C80-A34B-F4E09D3D753C}",
+      "AbsoluteMoniker": "D:0:0:{F12587F4-1CA2-47E1-950F-FD1886347920}|Desktop.csproj|c:\\users\\\u043D\u0438\u043A\u0438\u0442\u0430\\pussy-bank\\project\\desktop\\desktop\\mainwindow.xaml||{F11ACC28-31D1-4C80-A34B-F4E09D3D753C}",
       "RelativeMoniker": "D:0:0:{F12587F4-1CA2-47E1-950F-FD1886347920}|Desktop.csproj|solutionrelative:mainwindow.xaml||{F11ACC28-31D1-4C80-A34B-F4E09D3D753C}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{F12587F4-1CA2-47E1-950F-FD1886347920}|Desktop.csproj|C:\\Users\\\u041D\u0438\u043A\u0438\u0442\u0430\\Pussy-Bank\\project\\Desktop\\mainwindow.xaml.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "AbsoluteMoniker": "D:0:0:{F12587F4-1CA2-47E1-950F-FD1886347920}|Desktop.csproj|c:\\users\\\u043D\u0438\u043A\u0438\u0442\u0430\\pussy-bank\\project\\desktop\\desktop\\mainwindow.xaml.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
       "RelativeMoniker": "D:0:0:{F12587F4-1CA2-47E1-950F-FD1886347920}|Desktop.csproj|solutionrelative:mainwindow.xaml.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     }
   ],
@@ -18,12 +18,8 @@
       "DocumentGroups": [
         {
           "DockedWidth": 200,
-          "SelectedChildIndex": 8,
+          "SelectedChildIndex": 7,
           "Children": [
-            {
-              "$type": "Bookmark",
-              "Name": "ST:0:0:{cce594b6-0c39-4442-ba28-10c64ac7e89f}"
-            },
             {
               "$type": "Bookmark",
               "Name": "ST:0:0:{b1e99781-ab81-11d0-b683-00aa00a3ee26}"
@@ -56,26 +52,26 @@
               "$type": "Document",
               "DocumentIndex": 0,
               "Title": "MainWindow.xaml",
-              "DocumentMoniker": "C:\\Users\\\u041D\u0438\u043A\u0438\u0442\u0430\\Pussy-Bank\\project\\Desktop\\MainWindow.xaml",
+              "DocumentMoniker": "C:\\Users\\\u041D\u0438\u043A\u0438\u0442\u0430\\Pussy-Bank\\project\\Desktop\\Desktop\\MainWindow.xaml",
               "RelativeDocumentMoniker": "MainWindow.xaml",
-              "ToolTip": "C:\\Users\\\u041D\u0438\u043A\u0438\u0442\u0430\\Pussy-Bank\\project\\Desktop\\MainWindow.xaml",
+              "ToolTip": "C:\\Users\\\u041D\u0438\u043A\u0438\u0442\u0430\\Pussy-Bank\\project\\Desktop\\Desktop\\MainWindow.xaml",
               "RelativeToolTip": "MainWindow.xaml",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003549|",
               "WhenOpened": "2026-12-16T11:25:41.662Z",
-              "EditorCaption": "",
-              "OwnerCaption": "%2"
+              "EditorCaption": ""
             },
             {
               "$type": "Document",
               "DocumentIndex": 1,
               "Title": "MainWindow.xaml.cs",
-              "DocumentMoniker": "C:\\Users\\\u041D\u0438\u043A\u0438\u0442\u0430\\Pussy-Bank\\project\\Desktop\\MainWindow.xaml.cs",
+              "DocumentMoniker": "C:\\Users\\\u041D\u0438\u043A\u0438\u0442\u0430\\Pussy-Bank\\project\\Desktop\\Desktop\\MainWindow.xaml.cs",
               "RelativeDocumentMoniker": "MainWindow.xaml.cs",
-              "ToolTip": "C:\\Users\\\u041D\u0438\u043A\u0438\u0442\u0430\\Pussy-Bank\\project\\Desktop\\MainWindow.xaml.cs",
+              "ToolTip": "C:\\Users\\\u041D\u0438\u043A\u0438\u0442\u0430\\Pussy-Bank\\project\\Desktop\\Desktop\\MainWindow.xaml.cs",
               "RelativeToolTip": "MainWindow.xaml.cs",
               "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-12-16T11:25:41.393Z"
+              "WhenOpened": "2026-12-16T11:25:41.393Z",
+              "EditorCaption": ""
             }
           ]
         }

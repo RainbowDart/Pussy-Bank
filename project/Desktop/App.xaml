@@ -1,9 +1,22 @@
-﻿<Application x:Class="Desktop.App"
+<Application x:Class="Desktop.App"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:local="clr-namespace:Desktop"
+             xmlns:converters="clr-namespace:Desktop.Converters"
              StartupUri="MainWindow.xaml">
     <Application.Resources>
-         
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="Themes/DarkTheme.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+
+            <converters:LocalDateConverter x:Key="LocalDateConverter" />
+            <converters:AccountTypeConverter x:Key="AccountTypeConverter" />
+            <converters:CardStatusConverter x:Key="CardStatusConverter" />
+            <converters:CreditStatusConverter x:Key="CreditStatusConverter" />
+            <converters:TicketStatusConverter x:Key="TicketStatusConverter" />
+            <converters:TransactionTypeConverter x:Key="TransactionTypeConverter" />
+            <converters:CardNumberConverter x:Key="CardNumberConverter" />
+        </ResourceDictionary>
     </Application.Resources>
 </Application>

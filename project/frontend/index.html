@@ -1,174 +1,273 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="ru" data-theme="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>P-Bank</title>
+    <title>P-BANK — Финансовые сервисы</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-<!-- Экран входа -->
+<!-- ==================== ЭКРАН АВТОРИЗАЦИИ ==================== -->
 <div id="auth-screen" class="screen active">
-    <div class="auth-box">
-        <h1>P-Bank</h1>
-        <p class="subtitle">Система управления банковскими продуктами</p>
+    <div class="auth-layout">
+        <aside class="auth-promo">
+            <div class="brand">
+                <span class="brand-mark">P</span>
+                <span class="brand-name">P-BANK <small>DESKTOP</small></span>
+            </div>
 
-        <div class="tabs">
-            <button class="tab active" data-tab="login">Вход</button>
-            <button class="tab" data-tab="register">Регистрация</button>
-        </div>
+            <div class="promo-body">
+                <div class="promo-tag" id="promo-tag">ЧАСТНЫЙ КАБИНЕТ</div>
+                <h1 class="promo-title" id="promo-title">Банк, который<br>работает в вашем ритме.</h1>
+                <p class="promo-sub" id="promo-sub">Счета, карты, переводы, кредиты, кешбек и инвестиции — в одном защищённом пространстве.</p>
 
-        <div id="login-form" class="form active">
-            <label>Email</label>
-            <input type="email" id="login-email">
-            <label>Пароль</label>
-            <input type="password" id="login-password">
-            <button class="btn" onclick="login()">Войти</button>
-        </div>
+                <div class="promo-list">
+                    <div class="promo-item"><span>01</span> Счета, карты и остатки в одном месте</div>
+                    <div class="promo-item"><span>02</span> Переводы и кредиты без лишних шагов</div>
+                    <div class="promo-item"><span>03</span> Кешбек, акции и поддержка в одном интерфейсе</div>
+                </div>
+            </div>
 
-        <div id="register-form" class="form">
-            <label>ФИО</label>
-            <input type="text" id="reg-name">
-            <label>Email</label>
-            <input type="email" id="reg-email">
-            <label>Пароль</label>
-            <input type="password" id="reg-password">
-            <button class="btn" onclick="register()">Зарегистрироваться</button>
-        </div>
+            <div class="promo-footer">
+                <span>P-BANK / ЗАЩИЩЁННОЕ СОЕДИНЕНИЕ</span>
+                <span id="promo-footer-mode">JWT-АВТОРИЗАЦИЯ</span>
+            </div>
+        </aside>
 
-        <p id="auth-error" class="error"></p>
+        <main class="auth-panel">
+            <div class="auth-box">
+                <div class="tabs">
+                    <button class="tab active" data-tab="login">Вход</button>
+                    <button class="tab" data-tab="register">Регистрация</button>
+                </div>
+
+                <div id="login-form" class="form active">
+                    <div class="form-kicker">АВТОРИЗАЦИЯ</div>
+                    <h2 class="form-title">Вход в систему</h2>
+                    <p class="form-sub">Введите email и пароль, чтобы открыть клиентский кабинет.</p>
+
+                    <label>EMAIL</label>
+                    <input type="email" id="login-email" placeholder="admin@gmail.com">
+                    <label>ПАРОЛЬ</label>
+                    <input type="password" id="login-password" placeholder="••••••">
+                    <button class="btn" onclick="login()">Войти</button>
+                    <p class="form-switch">Нет аккаунта? <a href="#" onclick="switchTab('register');return false;">Зарегистрироваться</a></p>
+                </div>
+
+                <div id="register-form" class="form">
+                    <div class="form-kicker">РЕГИСТРАЦИЯ</div>
+                    <h2 class="form-title">Создание учётной записи</h2>
+                    <p class="form-sub">Заполните ФИО, email и пароль. Роль User назначается автоматически.</p>
+
+                    <label>ФИО</label>
+                    <input type="text" id="reg-name" placeholder="Владислав">
+                    <label>EMAIL</label>
+                    <input type="email" id="reg-email" placeholder="user@gmail.com">
+                    <label>ПАРОЛЬ</label>
+                    <input type="password" id="reg-password" placeholder="••••••">
+                    <p class="form-hint">Пароль не сохраняется в приложении и передаётся только на сервер.</p>
+                    <button class="btn" onclick="register()">Зарегистрироваться</button>
+                    <p class="form-switch">Уже есть аккаунт? <a href="#" onclick="switchTab('login');return false;">Войти</a></p>
+                </div>
+
+                <p id="auth-error" class="error"></p>
+            </div>
+        </main>
     </div>
 </div>
 
-<!-- Основной экран -->
+<!-- ==================== ОСНОВНОЙ ЭКРАН ==================== -->
 <div id="dashboard-screen" class="screen">
-    <header>
-        <div class="logo">P-Bank</div>
-        <div class="user-block">
-            <span id="user-name"></span>
-            <button class="btn-outline" onclick="logout()">Выйти</button>
-        </div>
-    </header>
-
-    <main>
-        <div class="top-bar">
-            <div class="balance-box">
-                <span class="label">Общий баланс</span>
-                <span class="value" id="total-balance">0 ₽</span>
+    <div class="app-layout">
+        <!-- Сайдбар -->
+        <aside class="sidebar">
+            <div class="brand">
+                <span class="brand-mark">P</span>
+                <span class="brand-name">P-BANK <small>DESKTOP</small></span>
             </div>
-            <button class="btn" onclick="loadAllData()">Обновить данные</button>
-        </div>
 
-        <nav class="nav-tabs">
-            <button class="nav-tab active" data-section="accounts">Счета</button>
-            <button class="nav-tab" data-section="cards">Карты</button>
-            <button class="nav-tab" data-section="transfers">Переводы</button>
-            <button class="nav-tab" data-section="credits">Кредиты</button>
-            <button class="nav-tab" data-section="transactions">История</button>
-            <button class="nav-tab" data-section="cashbacks">Кэшбек</button>
-            <button class="nav-tab" data-section="stocks">Акции</button>
-            <button class="nav-tab" data-section="support">Поддержка</button>
-            <button class="nav-tab" data-section="admin" id="admin-tab" style="display:none">Админ</button>
-        </nav>
+            <div class="sidebar-caption">
+                <span>КЛИЕНТСКИЙ КАБИНЕТ</span>
+                <strong>Финансовые сервисы</strong>
+            </div>
 
-        <!-- Счета -->
-        <section id="accounts" class="panel active">
-            <div class="panel-header">
-                <h2>Счета</h2>
-                <button class="btn" onclick="openAccountForm()">Открыть счёт</button>
-            </div>
-            <div id="accounts-list" class="list"></div>
-        </section>
+            <nav class="nav-tabs">
+                <button class="nav-tab active" data-section="accounts"><span>01</span> Счета</button>
+                <button class="nav-tab" data-section="cards"><span>02</span> Карты</button>
+                <button class="nav-tab" data-section="transfers"><span>03</span> Переводы</button>
+                <button class="nav-tab" data-section="credits"><span>04</span> Кредиты</button>
+                <button class="nav-tab" data-section="transactions"><span>05</span> История</button>
+                <button class="nav-tab" data-section="cashbacks"><span>06</span> Кешбек</button>
+                <button class="nav-tab" data-section="stocks"><span>07</span> Акции</button>
+                <button class="nav-tab" data-section="support"><span>08</span> Поддержка</button>
+                <button class="nav-tab" data-section="admin" id="admin-tab" style="display:none"><span>09</span> Админ</button>
+            </nav>
 
-        <!-- Карты -->
-        <section id="cards" class="panel">
-            <div class="panel-header">
-                <h2>Карты</h2>
-                <button class="btn" onclick="openCardForm()">Выпустить карту</button>
+            <div class="sidebar-footer">
+                <div class="profile-label">ПРОФИЛЬ</div>
+                <div class="profile-name" id="user-name"></div>
+                <div class="profile-role" id="user-role">USER</div>
+                <button class="btn-outline" onclick="logout()">Выйти</button>
             </div>
-            <div id="cards-list" class="grid"></div>
-        </section>
+        </aside>
 
-        <!-- Переводы -->
-        <section id="transfers" class="panel">
-            <div class="panel-header">
-                <h2>Переводы</h2>
-            </div>
-            <div class="form-row">
-                <label>Счёт списания</label>
-                <select id="from-account"></select>
-                <label>Счёт зачисления</label>
-                <select id="to-account"></select>
-                <label>Сумма</label>
-                <input type="number" id="transfer-amount" min="1">
-                <button class="btn" onclick="makeTransfer()">Перевести</button>
-            </div>
-            <p id="transfer-result" class="status"></p>
-        </section>
+        <!-- Контент -->
+        <main class="content">
+            <header class="content-header">
+                <div>
+                    <h1 id="section-title">Счета</h1>
+                    <p id="section-sub" class="content-sub">Остатки, реквизиты и открытие нового счёта</p>
+                </div>
+                <div class="header-right">
+                    <div class="access-label">ДОСТУП</div>
+                    <div class="access-badge" id="access-badge">USER</div>
+                </div>
+            </header>
 
-        <!-- Кредиты -->
-        <section id="credits" class="panel">
-            <div class="panel-header">
-                <h2>Кредиты</h2>
-                <button class="btn" onclick="openCreditForm()">Взять кредит</button>
+            <div class="top-bar">
+                <div class="balance-box">
+                    <span class="label">СЧЕТОВ</span>
+                    <span class="value" id="accounts-count">0</span>
+                </div>
+                <div class="balance-box">
+                    <span class="label">ОСТАТКИ ПО ВАЛЮТАМ</span>
+                    <span class="value" id="total-balance">0 ₽</span>
+                </div>
+                <div style="display:flex;gap:10px;align-items:center">
+                    <select id="theme-select" class="theme-select" onchange="changeTheme(this.value)">
+                        <option value="dark">Тёмная</option>
+                        <option value="light">Светлая</option>
+                        <option value="custom">Кастом</option>
+                    </select>
+                    <button class="btn-outline" onclick="loadAllData()">Обновить</button>
+                </div>
             </div>
-            <div id="credits-list" class="list"></div>
-        </section>
 
-        <!-- История -->
-        <section id="transactions" class="panel">
-            <div class="panel-header">
-                <h2>История операций</h2>
-            </div>
-            <div id="transactions-list" class="list"></div>
-        </section>
+            <!-- Счета -->
+            <section id="accounts" class="panel active">
+                <div class="panel-grid">
+                    <div class="panel-main">
+                        <div class="panel-header">
+                            <h2>Список счетов</h2>
+                            <span class="panel-hint">Реквизиты и остатки</span>
+                        </div>
+                        <div id="accounts-list" class="list"></div>
+                    </div>
+                    <aside class="panel-side">
+                        <div class="side-card">
+                            <div class="form-kicker">НОВЫЙ СЧЁТ</div>
+                            <h3>Открытие счёта</h3>
+                            <p class="form-hint">Укажите начальный баланс, валюту и тип. Номер счёта сформирует сервер.</p>
+                            <label>НАЧАЛЬНЫЙ БАЛАНС</label>
+                            <input type="number" id="acc-balance" value="0">
+                            <label>ВАЛЮТА</label>
+                            <select id="acc-currency">
+                                <option value="RUB">RUB</option>
+                                <option value="USD">USD</option>
+                                <option value="EUR">EUR</option>
+                            </select>
+                            <label>ТИП СЧЁТА</label>
+                            <select id="acc-type">
+                                <option value="Debit">Дебетовый</option>
+                                <option value="Credit">Кредитный</option>
+                                <option value="Broker">Брокерский</option>
+                            </select>
+                            <button class="btn" onclick="createAccountFromSidebar()">Открыть счёт</button>
+                        </div>
+                    </aside>
+                </div>
+            </section>
 
-        <!-- Кэшбек -->
-        <section id="cashbacks" class="panel">
-            <div class="panel-header">
-                <h2>Кэшбек</h2>
-                <button class="btn" onclick="openCashbackForm()">Выбрать кэшбек</button>
-            </div>
-            <div id="cashbacks-list" class="list"></div>
-        </section>
+            <!-- Карты -->
+            <section id="cards" class="panel">
+                <div class="panel-header">
+                    <h2>Карты</h2>
+                    <button class="btn btn-small" onclick="openCardForm()">Выпустить карту</button>
+                </div>
+                <div id="cards-list" class="grid"></div>
+            </section>
 
-        <!-- Акции -->
-        <section id="stocks" class="panel">
-            <div class="panel-header">
-                <h2>Акции</h2>
-                <button class="btn" onclick="openStockForm()">Добавить акцию</button>
-            </div>
-            <h3 style="margin-bottom:10px">Доступные акции</h3>
-            <div id="stocks-list" class="list"></div>
+            <!-- Переводы -->
+            <section id="transfers" class="panel">
+                <div class="panel-header">
+                    <h2>Переводы</h2>
+                </div>
+                <div class="side-card" style="max-width:520px">
+                    <label>Счёт списания</label>
+                    <select id="from-account"></select>
+                    <label>Счёт зачисления</label>
+                    <select id="to-account"></select>
+                    <label>Сумма</label>
+                    <input type="number" id="transfer-amount" min="1">
+                    <button class="btn" onclick="makeTransfer()">Перевести</button>
+                    <p id="transfer-result" class="status"></p>
+                </div>
+            </section>
 
-            <h3 style="margin:24px 0 10px">Мой портфель</h3>
-            <div id="portfolio-list" class="list"></div>
-        </section>
+            <!-- Кредиты -->
+            <section id="credits" class="panel">
+                <div class="panel-header">
+                    <h2>Кредиты</h2>
+                    <button class="btn btn-small" onclick="openCreditForm()">Взять кредит</button>
+                </div>
+                <div id="credits-list" class="list"></div>
+            </section>
 
-        <!-- Поддержка -->
-        <section id="support" class="panel">
-            <div class="panel-header">
-                <h2>Поддержка</h2>
-            </div>
-            <div class="form-row">
-                <label>Тема</label>
-                <input type="text" id="support-subject">
-                <label>Сообщение</label>
-                <textarea id="support-message"></textarea>
-                <button class="btn" onclick="sendSupport()">Отправить</button>
-            </div>
-            <div id="support-list" class="list"></div>
-        </section>
+            <!-- История -->
+            <section id="transactions" class="panel">
+                <div class="panel-header">
+                    <h2>История операций</h2>
+                </div>
+                <div id="transactions-list" class="list"></div>
+            </section>
 
-        <!-- Админ -->
-        <section id="admin" class="panel">
-            <div class="panel-header">
-                <h2>Управление пользователями</h2>
-            </div>
-            <div id="users-list" class="list"></div>
-        </section>
-    </main>
+            <!-- Кешбек -->
+            <section id="cashbacks" class="panel">
+                <div class="panel-header">
+                    <h2>Кешбек</h2>
+                    <button class="btn btn-small" onclick="openCashbackForm()">Выбрать кешбек</button>
+                </div>
+                <div id="cashbacks-list" class="list"></div>
+            </section>
+
+            <!-- Акции -->
+            <section id="stocks" class="panel">
+                <div class="panel-header">
+                    <h2>Акции</h2>
+                    <button class="btn btn-small" onclick="openStockForm()">Добавить акцию</button>
+                </div>
+                <h3 class="subhead">Доступные акции</h3>
+                <div id="stocks-list" class="list"></div>
+
+                <h3 class="subhead">Мой портфель</h3>
+                <div id="portfolio-list" class="list"></div>
+            </section>
+
+            <!-- Поддержка -->
+            <section id="support" class="panel">
+                <div class="panel-header">
+                    <h2>Поддержка</h2>
+                </div>
+                <div class="side-card" style="max-width:520px">
+                    <label>Тема</label>
+                    <input type="text" id="support-subject">
+                    <label>Сообщение</label>
+                    <textarea id="support-message"></textarea>
+                    <button class="btn" onclick="sendSupport()">Отправить</button>
+                </div>
+                <div id="support-list" class="list" style="margin-top:16px"></div>
+            </section>
+
+            <!-- Админ -->
+            <section id="admin" class="panel">
+                <div class="panel-header">
+                    <h2>Управление пользователями</h2>
+                </div>
+                <div id="users-list" class="list"></div>
+            </section>
+        </main>
+    </div>
 </div>
 
 <!-- Модальное окно -->

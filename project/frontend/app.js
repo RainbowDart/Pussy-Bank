@@ -3,14 +3,64 @@ let token = localStorage.getItem('token') || '';
 let currentUser = localStorage.getItem('user') ? JSON.parse(localStorage.getItem('user')) : null;
 let currentUserRole = 'User';
 
+const SECTION_META = {
+    accounts:     { title: 'Счета',        sub: 'Остатки, реквизиты и открытие нового счёта' },
+    cards:        { title: 'Карты',        sub: 'Выпуск, блокировка и управление картами' },
+    transfers:    { title: 'Переводы',     sub: 'Переводы между счетами' },
+    credits:      { title: 'Кредиты',      sub: 'Оформление и обслуживание кредитов' },
+    transactions: { title: 'История',      sub: 'Все операции по счетам' },
+    cashbacks:    { title: 'Кешбек',       sub: 'Категории и начисленный кешбек' },
+    stocks:       { title: 'Акции',        sub: 'Котировки и инвестиционный портфель' },
+    support:      { title: 'Поддержка',    sub: 'Обращения в банк' },
+    admin:        { title: 'Админ',        sub: 'Управление пользователями и ролями' }
+};
+
+// === ТЕМЫ ===
+function applySavedTheme() {
+    const savedTheme = localStorage.getItem('theme') || 'dark';
+    document.documentElement.setAttribute('data-theme', savedTheme);
+    const sel = document.getElementById('theme-select');
+    if (sel) sel.value = savedTheme;
+}
+
+function changeTheme(theme) {
+    document.documentElement.setAttribute('data-theme', theme);
+    localStorage.setItem('theme', theme);
+}
+
 // === ВКЛАДКИ АВТОРИЗАЦИИ ===
+function switchTab(name) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.form').forEach(f => f.classList.remove('active'));
+    const tab = document.querySelector(`.tab[data-tab="${name}"]`);
+    if (tab) tab.classList.add('active');
+    const form = document.getElementById(name + '-form');
+    if (form) form.classList.add('active');
+    updatePromo(name);
+    document.getElementById('auth-error').textContent = '';
+}
+
+function updatePromo(name) {
+    const tag = document.getElementById('promo-tag');
+    const title = document.getElementById('promo-title');
+    const sub = document.getElementById('promo-sub');
+    const footerMode = document.getElementById('promo-footer-mode');
+    if (!tag) return;
+    if (name === 'register') {
+        tag.textContent = 'НОВЫЙ КЛИЕНТ';
+        title.innerHTML = 'Доступ к банку<br>за пару минут.';
+        sub.textContent = 'Создайте учётную запись, чтобы открывать счета, выпускать карты и управлять финансами.';
+        footerMode.textContent = 'РЕГИСТРАЦИЯ';
+    } else {
+        tag.textContent = 'ЧАСТНЫЙ КАБИНЕТ';
+        title.innerHTML = 'Банк, который<br>работает в вашем ритме.';
+        sub.textContent = 'Счета, карты, переводы, кредиты, кешбек и инвестиции — в одном защищённом пространстве.';
+        footerMode.textContent = 'JWT-АВТОРИЗАЦИЯ';
+    }
+}
+
 document.querySelectorAll('.tab').forEach(tab => {
-    tab.addEventListener('click', () => {
-        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-        document.querySelectorAll('.form').forEach(f => f.classList.remove('active'));
-        tab.classList.add('active');
-        document.getElementById(tab.dataset.tab + '-form').classList.add('active');
-    });
+    tab.addEventListener('click', () => switchTab(tab.dataset.tab));
 });
 
 // === НАВИГАЦИЯ ДАШБОРДА ===
@@ -19,9 +69,21 @@ document.querySelectorAll('.nav-tab').forEach(tab => {
         document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
         document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
         tab.classList.add('active');
-        document.getElementById(tab.dataset.section).classList.add('active');
+        const section = tab.dataset.section;
+        const panel = document.getElementById(section);
+        if (panel) panel.classList.add('active');
+        updateSectionHeader(section);
     });
 });
+
+function updateSectionHeader(section) {
+    const meta = SECTION_META[section];
+    if (!meta) return;
+    const t = document.getElementById('section-title');
+    const s = document.getElementById('section-sub');
+    if (t) t.textContent = meta.title;
+    if (s) s.textContent = meta.sub;
+}
 
 // === API ===
 async function apiCall(endpoint, method = 'GET', body = null) {
@@ -36,14 +98,8 @@ async function apiCall(endpoint, method = 'GET', body = null) {
     if (!res.ok) {
         throw new Error(text || 'Ошибка запроса');
     }
-
     if (!text) return null;
-
-    try {
-        return JSON.parse(text);
-    } catch {
-        return null;
-    }
+    try { return JSON.parse(text); } catch { return null; }
 }
 
 // === АВТОРИЗАЦИЯ ===
@@ -90,16 +146,21 @@ function logout() {
     localStorage.removeItem('user');
     document.getElementById('dashboard-screen').classList.remove('active');
     document.getElementById('auth-screen').classList.add('active');
+    switchTab('login');
 }
 
 function showDashboard() {
     document.getElementById('auth-screen').classList.remove('active');
     document.getElementById('dashboard-screen').classList.add('active');
     document.getElementById('user-name').textContent = currentUser?.name || '';
+    const roleEl = document.getElementById('user-role');
+    if (roleEl) roleEl.textContent = currentUserRole.toUpperCase();
+    const badge = document.getElementById('access-badge');
+    if (badge) badge.textContent = currentUserRole.toUpperCase();
 
     if (currentUserRole === 'Admin') {
         const adminTab = document.getElementById('admin-tab');
-        if (adminTab) adminTab.style.display = 'block';
+        if (adminTab) adminTab.style.display = 'flex';
         loadUsers();
     }
 
@@ -150,11 +211,11 @@ function renderAccounts(accounts) {
         list.innerHTML += `
             <div class="item">
                 <div class="info">
-                    <div class="title">Счёт ${a.accountNumber}</div>
-                    <div class="meta">${a.type} • ${a.currency}</div>
+                    <div class="title">${a.accountNumber}</div>
+                    <div class="meta">${a.type} • от ${new Date(a.createdAt).toLocaleDateString()} • Пользователь #${a.userId}</div>
                 </div>
-                <div style="text-align:right">
-                    <div class="title">${a.balance.toFixed(2)} ${a.currency}</div>
+                <div style="display:flex;align-items:center;gap:12px">
+                    <div class="title">${a.balance.toFixed(2)} <span style="color:var(--text-muted);font-size:11px">${a.currency}</span></div>
                     ${delBtn}
                 </div>
             </div>
@@ -163,6 +224,8 @@ function renderAccounts(accounts) {
         toSel.innerHTML += `<option value="${a.id}">${a.accountNumber}</option>`;
     });
 
+    const countEl = document.getElementById('accounts-count');
+    if (countEl) countEl.textContent = accounts.length;
     document.getElementById('total-balance').textContent = total.toFixed(2) + ' ₽';
 }
 
@@ -175,9 +238,7 @@ function renderCards(cards) {
             : '';
         grid.innerHTML += `
             <div class="card-item">
-                <div>
-                    <div class="status">${c.status}</div>
-                </div>
+                <div><div class="status">${c.status}</div></div>
                 <div class="number">${c.cardNumber.replace(/(\d{4})/g, '$1 ').trim()}</div>
                 <div>
                     <div class="holder">${c.cardHolder}</div>
@@ -243,7 +304,7 @@ function renderCashbacks(cashbacks) {
             <div class="item">
                 <div class="info">
                     <div class="title">${categoryName}</div>
-                    <div class="meta">Кэшбек: ${categoryPercent}%</div>
+                    <div class="meta">Кешбек: ${categoryPercent}%</div>
                 </div>
                 <div style="text-align:right">
                     <div class="title">${c.balance} ₽</div>
@@ -282,7 +343,6 @@ function renderStocks(stocks) {
 function renderPortfolio(portfolio) {
     const list = document.getElementById('portfolio-list');
     list.innerHTML = '';
-
     const items = portfolio?.items || [];
 
     if (items.length === 0) {
@@ -291,7 +351,7 @@ function renderPortfolio(portfolio) {
     }
 
     items.forEach(p => {
-        const profitClass = p.profit >= 0 ? '#2e7d32' : '#c62828';
+        const profitColor = p.profit >= 0 ? 'var(--success)' : 'var(--danger)';
         const delBtn = currentUserRole === 'Admin'
             ? `<button class="btn btn-small btn-danger" onclick="deletePortfolioItem(${p.id})">Удалить</button>`
             : '';
@@ -302,22 +362,22 @@ function renderPortfolio(portfolio) {
                     <div class="meta">${p.quantity} шт. • средняя ${p.averagePrice.toFixed(2)} ₽ • текущая ${p.currentPrice.toFixed(2)} ₽ • стоимость ${p.currentValue.toFixed(2)} ₽</div>
                 </div>
                 <div style="text-align:right">
-                    <div class="title" style="color:${profitClass}">${p.profit.toFixed(2)} ₽</div>
+                    <div class="title" style="color:${profitColor}">${p.profit.toFixed(2)} ₽</div>
                     ${delBtn}
                 </div>
             </div>
         `;
     });
 
-    const totalClass = portfolio.totalProfit >= 0 ? '#2e7d32' : '#c62828';
+    const totalColor = portfolio.totalProfit >= 0 ? 'var(--success)' : 'var(--danger)';
     list.innerHTML += `
-        <div class="item" style="border-left-color:#1a56db;background:#eef3ff">
+        <div class="item" style="border-left-color:var(--primary);background:var(--primary-soft)">
             <div class="info">
                 <div class="title">Итого по портфелю</div>
                 <div class="meta">Вложено: ${portfolio.totalInvested.toFixed(2)} ₽ • Текущая стоимость: ${portfolio.totalCurrent.toFixed(2)} ₽</div>
             </div>
             <div style="text-align:right">
-                <div class="title" style="color:${totalClass}">${portfolio.totalProfit.toFixed(2)} ₽</div>
+                <div class="title" style="color:${totalColor}">${portfolio.totalProfit.toFixed(2)} ₽</div>
             </div>
         </div>
     `;
@@ -356,7 +416,7 @@ function renderUsers(users) {
                     <div class="title">${u.fullName} (ID: ${u.id})</div>
                     <div class="meta">${u.email} • ${u.role}</div>
                 </div>
-                <select onchange="changeRole(${u.id}, this.value)">
+                <select onchange="changeRole(${u.id}, this.value)" style="width:auto">
                     <option value="User" ${u.role === 'User' ? 'selected' : ''}>User</option>
                     <option value="Employee" ${u.role === 'Employee' ? 'selected' : ''}>Employee</option>
                     <option value="Admin" ${u.role === 'Admin' ? 'selected' : ''}>Admin</option>
@@ -379,21 +439,14 @@ function closeModal() {
 
 // === ДЕЙСТВИЯ ===
 function openAccountForm() {
+    // Оставлено для совместимости. В новом UI форма открытия счёта — в правом сайдбаре.
     openModal('Открыть счёт', `
         <label>Начальный баланс</label>
         <input type="number" id="acc-balance" value="1000">
         <label>Валюта</label>
-        <select id="acc-currency">
-            <option value="RUB">RUB</option>
-            <option value="USD">USD</option>
-            <option value="EUR">EUR</option>
-        </select>
+        <select id="acc-currency"><option value="RUB">RUB</option><option value="USD">USD</option><option value="EUR">EUR</option></select>
         <label>Тип</label>
-        <select id="acc-type">
-            <option value="Debit">Дебетовый</option>
-            <option value="Credit">Кредитный</option>
-            <option value="Broker">Брокерский</option>
-        </select>
+        <select id="acc-type"><option value="Debit">Дебетовый</option><option value="Credit">Кредитный</option><option value="Broker">Брокерский</option></select>
         <button class="btn" onclick="createAccount()">Создать</button>
     `);
 }
@@ -406,19 +459,23 @@ async function createAccount() {
         await apiCall('/Accounts', 'POST', { balance, currency, type });
         closeModal();
         loadAllData();
-    } catch (e) {
-        alert('Ошибка: ' + e.message);
-    }
+    } catch (e) { alert('Ошибка: ' + e.message); }
+}
+
+async function createAccountFromSidebar() {
+    const balance = parseFloat(document.getElementById('acc-balance').value) || 0;
+    const currency = document.getElementById('acc-currency').value;
+    const type = document.getElementById('acc-type').value;
+    try {
+        await apiCall('/Accounts', 'POST', { balance, currency, type });
+        loadAllData();
+    } catch (e) { alert('Ошибка: ' + e.message); }
 }
 
 async function deleteAccount(id) {
     if (!confirm('Удалить счёт?')) return;
-    try {
-        await apiCall(`/Accounts/${id}`, 'DELETE');
-        loadAllData();
-    } catch (e) {
-        alert('Ошибка: ' + e.message);
-    }
+    try { await apiCall(`/Accounts/${id}`, 'DELETE'); loadAllData(); }
+    catch (e) { alert('Ошибка: ' + e.message); }
 }
 
 function openCardForm() {
@@ -433,33 +490,20 @@ function openCardForm() {
 
 async function createCard() {
     const accountId = parseInt(document.getElementById('card-account').value);
-    try {
-        await apiCall('/Cards', 'POST', { accountId });
-        closeModal();
-        loadAllData();
-    } catch (e) {
-        alert('Ошибка: ' + e.message);
-    }
+    try { await apiCall('/Cards', 'POST', { accountId }); closeModal(); loadAllData(); }
+    catch (e) { alert('Ошибка: ' + e.message); }
 }
 
 async function blockCard(id) {
     if (!confirm('Заблокировать карту?')) return;
-    try {
-        await apiCall(`/Cards/${id}/block`, 'PATCH');
-        loadAllData();
-    } catch (e) {
-        alert('Ошибка: ' + e.message);
-    }
+    try { await apiCall(`/Cards/${id}/block`, 'PATCH'); loadAllData(); }
+    catch (e) { alert('Ошибка: ' + e.message); }
 }
 
 async function deleteCard(id) {
     if (!confirm('Удалить карту?')) return;
-    try {
-        await apiCall(`/Cards/${id}`, 'DELETE');
-        loadAllData();
-    } catch (e) {
-        alert('Ошибка: ' + e.message);
-    }
+    try { await apiCall(`/Cards/${id}`, 'DELETE'); loadAllData(); }
+    catch (e) { alert('Ошибка: ' + e.message); }
 }
 
 async function makeTransfer() {
@@ -470,12 +514,12 @@ async function makeTransfer() {
     try {
         const res = await apiCall('/Transfers', 'POST', { fromAccountId: from, toAccountId: to, amount });
         resultEl.textContent = res.message;
-        resultEl.style.color = '#2e7d32';
+        resultEl.style.color = 'var(--success)';
         document.getElementById('transfer-amount').value = '';
         loadAllData();
     } catch (e) {
         resultEl.textContent = 'Ошибка: ' + e.message;
-        resultEl.style.color = '#c62828';
+        resultEl.style.color = 'var(--danger)';
     }
 }
 
@@ -495,23 +539,14 @@ async function createCredit() {
     const amount = parseFloat(document.getElementById('cr-amount').value);
     const interestRate = parseFloat(document.getElementById('cr-rate').value);
     const termMonths = parseInt(document.getElementById('cr-term').value);
-    try {
-        await apiCall('/Credits', 'POST', { amount, interestRate, termMonths });
-        closeModal();
-        loadAllData();
-    } catch (e) {
-        alert('Ошибка: ' + e.message);
-    }
+    try { await apiCall('/Credits', 'POST', { amount, interestRate, termMonths }); closeModal(); loadAllData(); }
+    catch (e) { alert('Ошибка: ' + e.message); }
 }
 
 async function deleteCredit(id) {
     if (!confirm('Удалить кредит?')) return;
-    try {
-        await apiCall(`/Credits/${id}`, 'DELETE');
-        loadAllData();
-    } catch (e) {
-        alert('Ошибка: ' + e.message);
-    }
+    try { await apiCall(`/Credits/${id}`, 'DELETE'); loadAllData(); }
+    catch (e) { alert('Ошибка: ' + e.message); }
 }
 
 async function openCashbackForm() {
@@ -524,35 +559,24 @@ async function openCashbackForm() {
         return `<option value="${c.id}" ${isActive ? 'disabled' : ''}>${c.name} — ${c.percent}%${isActive ? ' (подключено)' : ''}</option>`;
     }).join('');
 
-    openModal('Выбрать кэшбек', `
+    openModal('Выбрать кешбек', `
         <label>Категория</label>
         <select id="cb-category">${optionsHtml}</select>
-        <p class="meta" style="margin-top:8px;font-size:12px;color:#666">
-            Кэшбэк начисляется автоматически при тратах в выбранной категории.
-        </p>
+        <p class="form-hint" style="margin-top:8px">Кешбек начисляется автоматически при тратах в выбранной категории.</p>
         <button class="btn" onclick="createCashback()">Подключить</button>
     `);
 }
 
 async function createCashback() {
     const categoryId = parseInt(document.getElementById('cb-category').value);
-    try {
-        await apiCall('/Cashbacks', 'POST', { categoryId, balance: 0 });
-        closeModal();
-        loadAllData();
-    } catch (e) {
-        alert('Ошибка: ' + e.message);
-    }
+    try { await apiCall('/Cashbacks', 'POST', { categoryId, balance: 0 }); closeModal(); loadAllData(); }
+    catch (e) { alert('Ошибка: ' + e.message); }
 }
 
 async function deleteCashback(id) {
-    if (!confirm('Удалить кэшбек?')) return;
-    try {
-        await apiCall(`/Cashbacks/${id}`, 'DELETE');
-        loadAllData();
-    } catch (e) {
-        alert('Ошибка: ' + e.message);
-    }
+    if (!confirm('Удалить кешбек?')) return;
+    try { await apiCall(`/Cashbacks/${id}`, 'DELETE'); loadAllData(); }
+    catch (e) { alert('Ошибка: ' + e.message); }
 }
 
 function openStockForm() {
@@ -571,23 +595,14 @@ async function createStock() {
     const ticker = document.getElementById('st-ticker').value;
     const companyName = document.getElementById('st-company').value;
     const price = parseFloat(document.getElementById('st-price').value);
-    try {
-        await apiCall('/Stocks', 'POST', { ticker, companyName, price });
-        closeModal();
-        loadAllData();
-    } catch (e) {
-        alert('Ошибка: ' + e.message);
-    }
+    try { await apiCall('/Stocks', 'POST', { ticker, companyName, price }); closeModal(); loadAllData(); }
+    catch (e) { alert('Ошибка: ' + e.message); }
 }
 
 async function deleteStock(id) {
     if (!confirm('Удалить акцию?')) return;
-    try {
-        await apiCall(`/Stocks/${id}`, 'DELETE');
-        loadAllData();
-    } catch (e) {
-        alert('Ошибка: ' + e.message);
-    }
+    try { await apiCall(`/Stocks/${id}`, 'DELETE'); loadAllData(); }
+    catch (e) { alert('Ошибка: ' + e.message); }
 }
 
 function openBuyStockForm(stockId, ticker, price) {
@@ -612,19 +627,13 @@ async function buyStock(stockId) {
         alert(res.message);
         closeModal();
         loadAllData();
-    } catch (e) {
-        alert('Ошибка: ' + e.message);
-    }
+    } catch (e) { alert('Ошибка: ' + e.message); }
 }
 
 async function deletePortfolioItem(id) {
     if (!confirm('Удалить позицию портфеля?')) return;
-    try {
-        await apiCall(`/Stocks/portfolio/${id}`, 'DELETE');
-        loadAllData();
-    } catch (e) {
-        alert('Ошибка: ' + e.message);
-    }
+    try { await apiCall(`/Stocks/portfolio/${id}`, 'DELETE'); loadAllData(); }
+    catch (e) { alert('Ошибка: ' + e.message); }
 }
 
 async function sendSupport() {
@@ -636,19 +645,13 @@ async function sendSupport() {
         document.getElementById('support-subject').value = '';
         document.getElementById('support-message').value = '';
         loadAllData();
-    } catch (e) {
-        alert('Ошибка: ' + e.message);
-    }
+    } catch (e) { alert('Ошибка: ' + e.message); }
 }
 
 async function deleteSupport(id) {
     if (!confirm('Удалить тикет?')) return;
-    try {
-        await apiCall(`/Support/${id}`, 'DELETE');
-        loadAllData();
-    } catch (e) {
-        alert('Ошибка: ' + e.message);
-    }
+    try { await apiCall(`/Support/${id}`, 'DELETE'); loadAllData(); }
+    catch (e) { alert('Ошибка: ' + e.message); }
 }
 
 async function loadUsers() {
@@ -662,8 +665,12 @@ async function changeRole(userId, role) {
 }
 
 // === СТАРТ ===
+applySavedTheme();
+
 if (token && currentUser) {
     const payload = JSON.parse(atob(token.split('.')[1]));
     currentUserRole = payload['http://schemas.microsoft.com/ws/2008/06/identity/claims/role'] || 'User';
     showDashboard();
+} else {
+    updatePromo('login');
 }

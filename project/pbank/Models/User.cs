@@ -21,6 +21,8 @@ namespace PBank.Models
 
         public string? EmailCode { get; set; }
 
+        public DateTime? EmailCodeExpiresAt { get; set; }
+
         public bool IsEmailConfirmed { get; set; } = false;
     }
 }

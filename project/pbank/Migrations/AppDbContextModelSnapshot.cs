@@ -295,6 +295,9 @@ namespace PBank.Migrations
                     b.Property<string>("EmailCode")
                         .HasColumnType("TEXT");
 
+                    b.Property<DateTime?>("EmailCodeExpiresAt")
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("FullName")
                         .IsRequired()
                         .HasColumnType("TEXT");

@@ -61,6 +61,23 @@ namespace PBank.Controllers
             return Ok(new { message = "Email подтверждён" });
         }
 
+        [HttpPost("resend")]
+        public async Task<ActionResult> Resend(ResendDto dto)
+        {
+            var user = await _context.Users.FirstOrDefaultAsync(u => u.Email == dto.Email);
+            if (user == null) return BadRequest("Пользователь не найден");
+
+            if (user.IsEmailConfirmed) return BadRequest("Email уже подтверждён");
+
+            string code = new Random().Next(100000, 999999).ToString();
+            user.EmailCode = code;
+            await _context.SaveChangesAsync();
+
+            await _emailService.SendCode(dto.Email, code);
+
+            return Ok(new { message = "Код отправлен повторно" });
+        }
+
         [HttpPost("login")]
         public async Task<ActionResult<AuthResponse>> Login(LoginDto dto)
         {

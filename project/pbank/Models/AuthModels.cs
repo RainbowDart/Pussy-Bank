@@ -32,4 +32,10 @@ namespace PBank.Models
         [Required]
         public string Code { get; set; } = string.Empty;
     }
+
+    public class ResendDto
+    {
+        [Required]
+        public string Email { get; set; } = string.Empty;
+    }
 }

@@ -1,11 +1,9 @@
-```markdown
 # Техническое задание: PBank-Mobile (Kotlin, Android 8+)
 
 ## 1. Назначение
 
 Мобильное Android-приложение **PBank-Mobile** для работы с банковской системой **P-Bank**. Клиент к существующему REST API сервера. Реализация — **Kotlin**, минимальная версия **Android 8.0 (API 26)**.
 
-> Текущее состояние: сервер и сайт готовы; Android-приложение ещё не создано — этот этап в разработке.
 
 ---
 
@@ -23,6 +21,7 @@
 git clone https://github.com/RainbowDart/Pussy-Bank.git
 cd Pussy-Bank
 ```
+
 
 ### 3.2. Рабочая ветка
 

@@ -4,6 +4,7 @@ let currentUser = localStorage.getItem('user') ? JSON.parse(localStorage.getItem
 let currentUserRole = 'User';
 let pendingEmail = '';
 let pendingPassword = '';
+let confirmTimerId = null;
 
 const SECTION_META = {
     accounts:     { title: 'Счета',        sub: 'Остатки, реквизиты и открытие нового счёта' },
@@ -114,9 +115,19 @@ async function apiCall(endpoint, method = 'GET', body = null) {
 }
 
 // === АВТОРИЗАЦИЯ ===
+function isValidEmail(email) {
+    return /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email);
+}
+
 async function login(emailOverride = null, passwordOverride = null) {
-    const email = emailOverride || document.getElementById('login-email').value;
+    const email = (emailOverride || document.getElementById('login-email').value || '').trim();
     const password = passwordOverride || document.getElementById('login-password').value;
+
+    if (!isValidEmail(email)) {
+        document.getElementById('auth-error').textContent = 'Введите корректный email';
+        return;
+    }
+
     try {
         const data = await apiCall('/Auth/login', 'POST', { email, password });
         token = data.token;
@@ -139,8 +150,14 @@ async function login(emailOverride = null, passwordOverride = null) {
 
 async function register() {
     const fullName = document.getElementById('reg-name').value;
-    const email = document.getElementById('reg-email').value;
+    const email = document.getElementById('reg-email').value.trim();
     const password = document.getElementById('reg-password').value;
+
+    if (!isValidEmail(email)) {
+        document.getElementById('auth-error').textContent = 'Введите корректный email';
+        return;
+    }
+
     try {
         await apiCall('/Auth/register', 'POST', { email, password, fullName });
         pendingEmail = email;
@@ -148,12 +165,55 @@ async function register() {
         document.getElementById('confirm-code').value = '';
         resetResendButton();
         switchTab('confirm');
+        startConfirmTimer(Date.now() + 15 * 60 * 1000);
     } catch (e) {
         document.getElementById('auth-error').textContent = 'Ошибка регистрации: ' + e.message;
     }
 }
 
+function startConfirmTimer(expiresAt) {
+    if (confirmTimerId) clearInterval(confirmTimerId);
+    const el = document.getElementById('confirm-timer');
+    if (!el) return;
 
+    const update = () => {
+        const left = Math.max(0, Math.floor((expiresAt - Date.now()) / 1000));
+        if (left <= 0) {
+            el.textContent = 'Код истёк — запросите новый';
+            el.style.color = 'var(--danger)';
+            clearInterval(confirmTimerId);
+            return;
+        }
+        const m = String(Math.floor(left / 60)).padStart(2, '0');
+        const s = String(left % 60).padStart(2, '0');
+        el.textContent = `Код действует ещё ${m}:${s}`;
+        el.style.color = 'var(--text-muted)';
+    };
+    update();
+    confirmTimerId = setInterval(update, 1000);
+}
+
+async function confirmEmail() {
+    const code = document.getElementById('confirm-code').value.trim();
+    if (!code) {
+        document.getElementById('auth-error').textContent = 'Введите код';
+        return;
+    }
+    try {
+        await apiCall('/Auth/confirm', 'POST', { email: pendingEmail, code });
+        if (confirmTimerId) clearInterval(confirmTimerId);
+        await login(pendingEmail, pendingPassword);
+    } catch (e) {
+        document.getElementById('auth-error').textContent = 'Ошибка подтверждения: ' + e.message;
+    }
+}
+
+function backToLogin() {
+    pendingEmail = '';
+    pendingPassword = '';
+    if (confirmTimerId) clearInterval(confirmTimerId);
+    switchTab('login');
+}
 
 async function resendCode() {
     if (!pendingEmail) {
@@ -166,6 +226,7 @@ async function resendCode() {
     try {
         const res = await apiCall('/Auth/resend', 'POST', { email: pendingEmail });
         setResendStatus(res?.message || 'Код отправлен повторно', false);
+        startConfirmTimer(Date.now() + 15 * 60 * 1000);
         let sec = 30;
         const timer = setInterval(() => {
             sec--;
@@ -199,26 +260,6 @@ function setResendStatus(text, isError) {
     el.style.color = isError ? 'var(--danger)' : 'var(--success)';
     el.style.marginTop = '8px';
     el.style.fontSize = '12px';
-}
-
-async function confirmEmail() {
-    const code = document.getElementById('confirm-code').value.trim();
-    if (!code) {
-        document.getElementById('auth-error').textContent = 'Введите код';
-        return;
-    }
-    try {
-        await apiCall('/Auth/confirm', 'POST', { email: pendingEmail, code });
-        await login(pendingEmail, pendingPassword);
-    } catch (e) {
-        document.getElementById('auth-error').textContent = 'Ошибка подтверждения: ' + e.message;
-    }
-}
-
-function backToLogin() {
-    pendingEmail = '';
-    pendingPassword = '';
-    switchTab('login');
 }
 
 function logout() {

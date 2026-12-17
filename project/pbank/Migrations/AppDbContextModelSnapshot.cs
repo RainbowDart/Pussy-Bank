@@ -173,6 +173,21 @@ namespace PBank.Migrations
                     b.Property<decimal>("Amount")
                         .HasColumnType("TEXT");
 
+                    b.Property<decimal>("ApprovedAmount")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime?>("ApprovedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int?>("ApprovedByUserId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<decimal>("ApprovedRate")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("ApprovedTermMonths")
+                        .HasColumnType("INTEGER");
+
                     b.Property<decimal>("InterestRate")
                         .HasColumnType("TEXT");
 
@@ -182,8 +197,20 @@ namespace PBank.Migrations
                     b.Property<decimal>("MonthlyPayment")
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("RejectReason")
+                        .HasColumnType("TEXT");
+
                     b.Property<decimal>("RemainingDebt")
                         .HasColumnType("TEXT");
+
+                    b.Property<decimal>("RequestedAmount")
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal>("RequestedRate")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("RequestedTermMonths")
+                        .HasColumnType("INTEGER");
 
                     b.Property<string>("Status")
                         .IsRequired()

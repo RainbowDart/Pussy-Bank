@@ -12,5 +12,7 @@ namespace PBank.Models
 
         [Required]
         public decimal Percent { get; set; }
+
+        public string? WeekKey { get; set; }
     }
 }

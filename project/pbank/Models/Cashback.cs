@@ -23,5 +23,7 @@ namespace PBank.Models
         public decimal Balance { get; set; } = 0;
 
         public DateTime LastUpdated { get; set; } = DateTime.UtcNow;
+
+        public string? WeekKey { get; set; }
     }
 }

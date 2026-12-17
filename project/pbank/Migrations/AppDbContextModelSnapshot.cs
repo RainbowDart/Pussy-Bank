@@ -127,6 +127,9 @@ namespace PBank.Migrations
                     b.Property<int>("UserId")
                         .HasColumnType("INTEGER");
 
+                    b.Property<string>("WeekKey")
+                        .HasColumnType("TEXT");
+
                     b.HasKey("Id");
 
                     b.HasIndex("CategoryId");
@@ -147,6 +150,9 @@ namespace PBank.Migrations
                         .HasColumnType("TEXT");
 
                     b.Property<decimal>("Percent")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("WeekKey")
                         .HasColumnType("TEXT");
 
                     b.HasKey("Id");

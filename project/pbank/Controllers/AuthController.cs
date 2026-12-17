@@ -40,21 +40,31 @@ namespace PBank.Controllers
                 return BadRequest("Пользователь с таким email уже существует");
 
             string code = new Random().Next(100000, 999999).ToString();
+            string hash = BCrypt.Net.BCrypt.HashPassword(dto.Password);
 
-            var user = new User
+            var pending = await _context.PendingRegistrations
+                .FirstOrDefaultAsync(p => p.Email == dto.Email);
+
+            if (pending != null)
             {
-                Email = dto.Email,
-                PasswordHash = BCrypt.Net.BCrypt.HashPassword(dto.Password),
-                FullName = dto.FullName,
-                Role = "User",
-                EmailCode = code,
-                EmailCodeExpiresAt = DateTime.UtcNow.AddMinutes(15),
-                IsEmailConfirmed = false
-            };
+                pending.PasswordHash = hash;
+                pending.FullName = dto.FullName;
+                pending.Code = code;
+                pending.ExpiresAt = DateTime.UtcNow.AddMinutes(15);
+            }
+            else
+            {
+                _context.PendingRegistrations.Add(new PendingRegistration
+                {
+                    Email = dto.Email,
+                    PasswordHash = hash,
+                    FullName = dto.FullName,
+                    Code = code,
+                    ExpiresAt = DateTime.UtcNow.AddMinutes(15)
+                });
+            }
 
-            _context.Users.Add(user);
             await _context.SaveChangesAsync();
-
             await _emailService.SendCode(dto.Email, code);
 
             return Ok(new { message = "Код подтверждения отправлен на почту (действует 15 минут)" });
@@ -66,19 +76,32 @@ namespace PBank.Controllers
             if (!IsValidEmail(dto.Email))
                 return BadRequest("Введите корректный email");
 
-            var user = await _context.Users.FirstOrDefaultAsync(u => u.Email == dto.Email);
-            if (user == null) return BadRequest("Пользователь не найден");
+            if (await _context.Users.AnyAsync(u => u.Email == dto.Email))
+                return BadRequest("Пользователь с таким email уже существует");
 
-            if (user.IsEmailConfirmed) return BadRequest("Email уже подтверждён");
+            var pending = await _context.PendingRegistrations
+                .FirstOrDefaultAsync(p => p.Email == dto.Email);
 
-            if (user.EmailCodeExpiresAt == null || user.EmailCodeExpiresAt < DateTime.UtcNow)
+            if (pending == null) return BadRequest("Заявка не найдена. Зарегистрируйтесь заново");
+
+            if (pending.ExpiresAt < DateTime.UtcNow)
                 return BadRequest("Код истёк. Запросите новый");
 
-            if (user.EmailCode != dto.Code) return BadRequest("Неверный код");
+            if (pending.Code != dto.Code) return BadRequest("Неверный код");
 
-            user.IsEmailConfirmed = true;
-            user.EmailCode = null;
-            user.EmailCodeExpiresAt = null;
+            var user = new User
+            {
+                Email = pending.Email,
+                PasswordHash = pending.PasswordHash,
+                FullName = pending.FullName,
+                Role = "User",
+                IsEmailConfirmed = true,
+                EmailCode = null,
+                EmailCodeExpiresAt = null
+            };
+
+            _context.Users.Add(user);
+            _context.PendingRegistrations.Remove(pending);
             await _context.SaveChangesAsync();
 
             return Ok(new { message = "Email подтверждён" });
@@ -90,13 +113,14 @@ namespace PBank.Controllers
             if (!IsValidEmail(dto.Email))
                 return BadRequest("Введите корректный email");
 
-            var user = await _context.Users.FirstOrDefaultAsync(u => u.Email == dto.Email);
-            if (user == null) return BadRequest("Пользователь не найден");
-            if (user.IsEmailConfirmed) return BadRequest("Email уже подтверждён");
+            var pending = await _context.PendingRegistrations
+                .FirstOrDefaultAsync(p => p.Email == dto.Email);
+
+            if (pending == null) return BadRequest("Заявка не найдена. Зарегистрируйтесь заново");
 
             string code = new Random().Next(100000, 999999).ToString();
-            user.EmailCode = code;
-            user.EmailCodeExpiresAt = DateTime.UtcNow.AddMinutes(15);
+            pending.Code = code;
+            pending.ExpiresAt = DateTime.UtcNow.AddMinutes(15);
             await _context.SaveChangesAsync();
 
             await _emailService.SendCode(dto.Email, code);

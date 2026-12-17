@@ -120,7 +120,7 @@ namespace PBank.Controllers
             });
         }
 
-        // GET: api/Stocks/portfolio — портфель пользователя
+        // GET: api/Stocks/portfolio — портфель пользователя + итог
         [HttpGet("portfolio")]
         public async Task<ActionResult> GetPortfolio()
         {
@@ -142,10 +142,21 @@ namespace PBank.Controllers
                 u.Quantity,
                 u.AveragePrice,
                 currentPrice = u.Stock?.Price ?? 0,
+                currentValue = (u.Stock?.Price ?? 0) * u.Quantity,
                 profit = (u.Stock?.Price ?? 0) * u.Quantity - u.AveragePrice * u.Quantity
-            });
+            }).ToList();
 
-            return Ok(result);
+            var totalInvested = items.Sum(u => u.AveragePrice * u.Quantity);
+            var totalCurrent = items.Sum(u => (u.Stock?.Price ?? 0) * u.Quantity);
+            var totalProfit = totalCurrent - totalInvested;
+
+            return Ok(new
+            {
+                items = result,
+                totalInvested,
+                totalCurrent,
+                totalProfit
+            });
         }
 
         // DELETE: api/Stocks/portfolio/{id} — админ может удалить запись портфеля

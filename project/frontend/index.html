@@ -199,20 +199,49 @@
             </section>
 
             <section id="transfers" class="panel">
-                <div class="panel-header">
-                    <h2>Переводы</h2>
-                </div>
-                <div class="side-card" style="max-width:520px">
-                    <label>Счёт списания</label>
-                    <select id="from-account"></select>
-                    <label>Счёт зачисления</label>
-                    <select id="to-account"></select>
-                    <label>Сумма</label>
-                    <input type="number" id="transfer-amount" min="1">
-                    <button class="btn" onclick="makeTransfer()">Перевести</button>
-                    <p id="transfer-result" class="status"></p>
-                </div>
-            </section>
+    <div class="panel-header">
+        <h2>Переводы</h2>
+        <span class="panel-hint">Между своими счетами и другим клиентам</span>
+    </div>
+    <div class="side-card" style="max-width:640px">
+        <div class="form-kicker">НОВЫЙ ПЕРЕВОД</div>
+        <h3>Отправить деньги</h3>
+
+        <label>СЧЁТ СПИСАНИЯ</label>
+        <select id="from-account"></select>
+
+        <label>СПОСОБ ПОЛУЧЕНИЯ</label>
+        <select id="transfer-mode" onchange="onTransferModeChange()">
+            <option value="account">По счёту</option>
+            <option value="email">По email</option>
+            <option value="name">По имени</option>
+        </select>
+
+        <div id="transfer-target-account">
+            <label>СЧЁТ ПОЛУЧАТЕЛЯ</label>
+            <select id="to-account"></select>
+        </div>
+
+        <div id="transfer-target-email" style="display:none">
+            <label>EMAIL ПОЛУЧАТЕЛЯ</label>
+            <input type="email" id="to-email" placeholder="user@gmail.com">
+        </div>
+
+        <div id="transfer-target-name" style="display:none">
+            <label>ИМЯ ПОЛУЧАТЕЛЯ (ФИО)</label>
+            <input type="text" id="to-name" placeholder="Владислав">
+        </div>
+
+        <label>СУММА</label>
+        <input type="number" id="transfer-amount" min="1" placeholder="0">
+
+        <label>СООБЩЕНИЕ (НЕОБЯЗАТЕЛЬНО)</label>
+        <input type="text" id="transfer-message" maxlength="120" placeholder="Например: за обед">
+
+        <button class="btn" onclick="makeTransfer()">Перевести</button>
+        <p id="transfer-result" class="status"></p>
+    </div>
+</section>
 
             <section id="credits" class="panel">
                 <div class="panel-header">

@@ -684,16 +684,54 @@ async function deleteCard(id) {
     catch (e) { alert('Ошибка: ' + e.message); }
 }
 
+function onTransferModeChange() {
+    const mode = document.getElementById('transfer-mode').value;
+    document.getElementById('transfer-target-account').style.display = mode === 'account' ? 'block' : 'none';
+    document.getElementById('transfer-target-email').style.display = mode === 'email' ? 'block' : 'none';
+    document.getElementById('transfer-target-name').style.display = mode === 'name' ? 'block' : 'none';
+}
+
 async function makeTransfer() {
     const from = parseInt(document.getElementById('from-account').value);
-    const to = parseInt(document.getElementById('to-account').value);
+    const mode = document.getElementById('transfer-mode').value;
     const amount = parseFloat(document.getElementById('transfer-amount').value);
+    const message = document.getElementById('transfer-message').value.trim();
     const resultEl = document.getElementById('transfer-result');
+
+    if (!amount || amount <= 0) {
+        resultEl.textContent = 'Введите сумму больше нуля';
+        resultEl.style.color = 'var(--danger)';
+        return;
+    }
+
+    let payload = { fromAccountId: from, amount, message };
+
+    if (mode === 'account') {
+        payload.toAccountId = parseInt(document.getElementById('to-account').value);
+    } else if (mode === 'email') {
+        const email = document.getElementById('to-email').value.trim();
+        if (!isValidEmail(email)) {
+            resultEl.textContent = 'Введите корректный email получателя';
+            resultEl.style.color = 'var(--danger)';
+            return;
+        }
+        payload.toEmail = email;
+    } else {
+        const name = document.getElementById('to-name').value.trim();
+        if (!name) {
+            resultEl.textContent = 'Введите имя получателя';
+            resultEl.style.color = 'var(--danger)';
+            return;
+        }
+        payload.toName = name;
+    }
+
     try {
-        const res = await apiCall('/Transfers', 'POST', { fromAccountId: from, toAccountId: to, amount });
+        const res = await apiCall('/Transfers', 'POST', payload);
         resultEl.textContent = res.message;
         resultEl.style.color = 'var(--success)';
         document.getElementById('transfer-amount').value = '';
+        document.getElementById('transfer-message').value = '';
         loadAllData();
     } catch (e) {
         resultEl.textContent = 'Ошибка: ' + e.message;

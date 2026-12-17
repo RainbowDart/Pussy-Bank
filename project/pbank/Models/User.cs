@@ -1,6 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
 
-
 namespace PBank.Models
 {
     public class User
@@ -19,5 +18,9 @@ namespace PBank.Models
         public string Role { get; set; } = "User";
 
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+
+        public string? EmailCode { get; set; }
+
+        public bool IsEmailConfirmed { get; set; } = false;
     }
 }

@@ -24,4 +24,12 @@ namespace PBank.Models
         public string Token { get; set; } = string.Empty;
         public string Role { get; set; } = string.Empty;
     }
+
+    public class ConfirmDto
+    {
+        [Required]
+        public string Email { get; set; } = string.Empty;
+        [Required]
+        public string Code { get; set; } = string.Empty;
+    }
 }

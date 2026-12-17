@@ -279,13 +279,17 @@ function renderStocks(stocks) {
     });
 }
 
-function renderPortfolio(items) {
+function renderPortfolio(portfolio) {
     const list = document.getElementById('portfolio-list');
     list.innerHTML = '';
-    if (!items || items.length === 0) {
+
+    const items = portfolio?.items || [];
+
+    if (items.length === 0) {
         list.innerHTML = `<div class="meta">Портфель пуст</div>`;
         return;
     }
+
     items.forEach(p => {
         const profitClass = p.profit >= 0 ? '#2e7d32' : '#c62828';
         const delBtn = currentUserRole === 'Admin'
@@ -295,7 +299,7 @@ function renderPortfolio(items) {
             <div class="item">
                 <div class="info">
                     <div class="title">${p.ticker} — ${p.companyName}</div>
-                    <div class="meta">${p.quantity} шт. • средняя ${p.averagePrice.toFixed(2)} ₽ • текущая ${p.currentPrice.toFixed(2)} ₽</div>
+                    <div class="meta">${p.quantity} шт. • средняя ${p.averagePrice.toFixed(2)} ₽ • текущая ${p.currentPrice.toFixed(2)} ₽ • стоимость ${p.currentValue.toFixed(2)} ₽</div>
                 </div>
                 <div style="text-align:right">
                     <div class="title" style="color:${profitClass}">${p.profit.toFixed(2)} ₽</div>
@@ -304,6 +308,19 @@ function renderPortfolio(items) {
             </div>
         `;
     });
+
+    const totalClass = portfolio.totalProfit >= 0 ? '#2e7d32' : '#c62828';
+    list.innerHTML += `
+        <div class="item" style="border-left-color:#1a56db;background:#eef3ff">
+            <div class="info">
+                <div class="title">Итого по портфелю</div>
+                <div class="meta">Вложено: ${portfolio.totalInvested.toFixed(2)} ₽ • Текущая стоимость: ${portfolio.totalCurrent.toFixed(2)} ₽</div>
+            </div>
+            <div style="text-align:right">
+                <div class="title" style="color:${totalClass}">${portfolio.totalProfit.toFixed(2)} ₽</div>
+            </div>
+        </div>
+    `;
 }
 
 function renderSupport(tickets) {

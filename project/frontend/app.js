@@ -2,6 +2,7 @@ const API_URL = 'http://localhost:5088/api';
 let token = localStorage.getItem('token') || '';
 let currentUser = localStorage.getItem('user') ? JSON.parse(localStorage.getItem('user')) : null;
 let currentUserRole = 'User';
+let currentUserId = null;
 let pendingEmail = '';
 let pendingPassword = '';
 let confirmTimerId = null;
@@ -120,6 +121,17 @@ function isValidEmail(email) {
     return /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email);
 }
 
+function parseTokenPayload() {
+    const payload = JSON.parse(atob(token.split('.')[1]));
+    const rawName = payload['http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name'] || payload.name || '';
+    const bytes = new Uint8Array([...rawName].map(c => c.charCodeAt(0)));
+    const decoder = new TextDecoder('utf-8');
+    const rawId = payload['http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier'] || payload.nameid || payload.sub;
+    currentUserId = rawId ? parseInt(rawId) : null;
+    currentUser = { name: decoder.decode(bytes), id: currentUserId };
+    currentUserRole = payload['http://schemas.microsoft.com/ws/2008/06/identity/claims/role'] || 'User';
+}
+
 async function login(emailOverride = null, passwordOverride = null) {
     const email = (emailOverride || document.getElementById('login-email').value || '').trim();
     const password = passwordOverride || document.getElementById('login-password').value;
@@ -134,12 +146,7 @@ async function login(emailOverride = null, passwordOverride = null) {
         token = data.token;
         localStorage.setItem('token', token);
 
-        const payload = JSON.parse(atob(token.split('.')[1]));
-        const rawName = payload['http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name'] || payload.name || '';
-        const bytes = new Uint8Array([...rawName].map(c => c.charCodeAt(0)));
-        const decoder = new TextDecoder('utf-8');
-        currentUser = { name: decoder.decode(bytes) };
-        currentUserRole = payload['http://schemas.microsoft.com/ws/2008/06/identity/claims/role'] || 'User';
+        parseTokenPayload();
         localStorage.setItem('user', JSON.stringify(currentUser));
 
         document.getElementById('auth-error').textContent = '';
@@ -267,6 +274,7 @@ function logout() {
     token = '';
     currentUser = null;
     currentUserRole = 'User';
+    currentUserId = null;
     localStorage.removeItem('token');
     localStorage.removeItem('user');
     document.getElementById('dashboard-screen').classList.remove('active');
@@ -313,6 +321,16 @@ async function loadAllData() {
         renderStocks(stocks);
         renderPortfolio(portfolio);
         renderSupport(support);
+
+        if (currentUserRole === 'Admin' || currentUserRole === 'Employee') {
+            const block = document.getElementById('pending-credits-block');
+            if (block) block.style.display = 'block';
+            const pending = await apiCall('/Credits/pending');
+            renderPendingCredits(pending);
+        } else {
+            const block = document.getElementById('pending-credits-block');
+            if (block) block.style.display = 'none';
+        }
     } catch (e) {
         console.error(e);
     }
@@ -436,17 +454,61 @@ function renderCredits(credits) {
         const delBtn = currentUserRole === 'Admin'
             ? `<button class="btn btn-small btn-danger" onclick="deleteCredit(${c.id})">Удалить</button>`
             : '';
+        const isOwner = c.userId === currentUserId;
+        const repayBtn = (c.status === 'Active' && isOwner)
+            ? `<button class="btn btn-small" onclick="openRepayForm(${c.id}, ${c.remainingDebt}, ${c.interestRate})">Погасить</button>`
+            : '';
+        const statusColor = c.status === 'Active' ? 'var(--success)'
+            : c.status === 'Pending' ? 'var(--primary)'
+            : c.status === 'Rejected' ? 'var(--danger)'
+            : 'var(--text-muted)';
+
+        const details = c.status === 'Pending'
+            ? `<div class="meta">Запрошено: ${c.requestedAmount} ₽ • ${c.requestedRate}% • ${c.requestedTermMonths} мес.</div>`
+            : `<div class="meta">Ставка: ${c.interestRate}% • Срок: ${c.termMonths} мес.</div>
+               <div class="meta">Платёж: ${c.monthlyPayment} ₽ • Остаток: ${c.remainingDebt} ₽</div>`;
+
+        const reject = c.rejectReason ? `<div class="meta" style="color:var(--danger)">Причина: ${c.rejectReason}</div>` : '';
+
         list.innerHTML += `
             <div class="item">
                 <div class="info">
                     <div class="title">Кредит #${c.id}</div>
-                    <div class="meta">Ставка: ${c.interestRate}% • Срок: ${c.termMonths} мес.</div>
-                    <div class="meta">Платёж: ${c.monthlyPayment} ₽ • Остаток: ${c.remainingDebt} ₽</div>
+                    ${details}
+                    ${reject}
                 </div>
                 <div style="text-align:right">
                     <div class="title">${c.amount} ₽</div>
-                    <div class="meta">${c.status}</div>
-                    ${delBtn}
+                    <div class="meta" style="color:${statusColor}">${c.status}</div>
+                    <div style="display:flex;gap:6px;margin-top:6px">
+                        ${repayBtn}
+                        ${delBtn}
+                    </div>
+                </div>
+            </div>
+        `;
+    });
+}
+
+function renderPendingCredits(pending) {
+    const list = document.getElementById('pending-credits-list');
+    if (!list) return;
+    list.innerHTML = '';
+    if (!pending || pending.length === 0) {
+        list.innerHTML = `<div class="meta">Нет заявок на рассмотрении</div>`;
+        return;
+    }
+    pending.forEach(c => {
+        list.innerHTML += `
+            <div class="item">
+                <div class="info">
+                    <div class="title">Заявка #${c.id} — пользователь #${c.userId}</div>
+                    <div class="meta">Сумма: ${c.requestedAmount} ₽ • Ставка: ${c.requestedRate}% • Срок: ${c.requestedTermMonths} мес.</div>
+                    <div class="meta">${new Date(c.issuedAt).toLocaleString()}</div>
+                </div>
+                <div style="display:flex;gap:6px">
+                    <button class="btn btn-small" onclick="openApproveForm(${c.id}, ${c.requestedAmount}, ${c.requestedRate}, ${c.requestedTermMonths})">Одобрить</button>
+                    <button class="btn btn-small btn-danger" onclick="rejectCredit(${c.id})">Отклонить</button>
                 </div>
             </div>
         `;
@@ -742,14 +804,15 @@ async function makeTransfer() {
 }
 
 function openCreditForm() {
-    openModal('Взять кредит', `
-        <label>Сумма</label>
+    openModal('Заявка на кредит', `
+        <label>Желаемая сумма</label>
         <input type="number" id="cr-amount" value="100000">
-        <label>Ставка (%)</label>
+        <label>Желаемая ставка (%)</label>
         <input type="number" id="cr-rate" value="15.5">
-        <label>Срок (мес.)</label>
+        <label>Желаемый срок (мес.)</label>
         <input type="number" id="cr-term" value="12">
-        <button class="btn" onclick="createCredit()">Оформить</button>
+        <p class="form-hint">Заявка уйдёт сотруднику или админу на рассмотрение.</p>
+        <button class="btn" onclick="createCredit()">Отправить заявку</button>
     `);
 }
 
@@ -757,8 +820,81 @@ async function createCredit() {
     const amount = parseFloat(document.getElementById('cr-amount').value);
     const interestRate = parseFloat(document.getElementById('cr-rate').value);
     const termMonths = parseInt(document.getElementById('cr-term').value);
-    try { await apiCall('/Credits', 'POST', { amount, interestRate, termMonths }); closeModal(); loadAllData(); }
-    catch (e) { alert('Ошибка: ' + e.message); }
+    try {
+        await apiCall('/Credits', 'POST', { amount, interestRate, termMonths });
+        closeModal();
+        loadAllData();
+    } catch (e) { alert('Ошибка: ' + e.message); }
+}
+
+function openApproveForm(id, amount, rate, term) {
+    openModal('Одобрить кредит #' + id, `
+        <label>Сумма</label>
+        <input type="number" id="ap-amount" value="${amount}">
+        <label>Ставка (%)</label>
+        <input type="number" id="ap-rate" value="${rate}">
+        <label>Срок (мес.)</label>
+        <input type="number" id="ap-term" value="${term}">
+        <button class="btn" onclick="approveCredit(${id})">Одобрить</button>
+    `);
+}
+
+async function approveCredit(id) {
+    const amount = parseFloat(document.getElementById('ap-amount').value);
+    const interestRate = parseFloat(document.getElementById('ap-rate').value);
+    const termMonths = parseInt(document.getElementById('ap-term').value);
+    try {
+        await apiCall(`/Credits/${id}/approve`, 'PATCH', { amount, interestRate, termMonths });
+        closeModal();
+        loadAllData();
+    } catch (e) { alert('Ошибка: ' + e.message); }
+}
+
+async function rejectCredit(id) {
+    const reason = prompt('Причина отказа (необязательно):') || '';
+    try {
+        await apiCall(`/Credits/${id}/reject`, 'PATCH', { reason });
+        loadAllData();
+    } catch (e) { alert('Ошибка: ' + e.message); }
+}
+
+function openRepayForm(id, remainingDebt, rate) {
+    const monthlyInterest = (remainingDebt * rate / 100 / 12).toFixed(2);
+    const accountsHtml = Array.from(document.getElementById('from-account').options)
+        .map(o => `<option value="${o.value}">${o.text}</option>`).join('');
+    openModal('Погашение кредита #' + id, `
+        <label>Счёт списания</label>
+        <select id="repay-account">${accountsHtml}</select>
+        <label>Режим</label>
+        <select id="repay-mode" onchange="onRepayModeChange(${remainingDebt})">
+            <option value="partial">Частичное погашение</option>
+            <option value="interest">Только проценты (${monthlyInterest} ₽)</option>
+            <option value="full">Полное досрочное (${remainingDebt} ₽)</option>
+        </select>
+        <div id="repay-amount-block">
+            <label>Сумма</label>
+            <input type="number" id="repay-amount" value="1000">
+        </div>
+        <button class="btn" onclick="repayCredit(${id})">Оплатить</button>
+    `);
+}
+
+function onRepayModeChange(remainingDebt) {
+    const mode = document.getElementById('repay-mode').value;
+    const block = document.getElementById('repay-amount-block');
+    block.style.display = mode === 'partial' ? 'block' : 'none';
+}
+
+async function repayCredit(id) {
+    const accountId = parseInt(document.getElementById('repay-account').value);
+    const mode = document.getElementById('repay-mode').value;
+    const amount = mode === 'partial' ? parseFloat(document.getElementById('repay-amount').value) : 0;
+    try {
+        const res = await apiCall(`/Credits/${id}/repay`, 'POST', { accountId, amount, mode });
+        alert(res.message);
+        closeModal();
+        loadAllData();
+    } catch (e) { alert('Ошибка: ' + e.message); }
 }
 
 async function deleteCredit(id) {
@@ -915,8 +1051,7 @@ async function changeRole(userId, role) {
 applySavedTheme();
 
 if (token && currentUser) {
-    const payload = JSON.parse(atob(token.split('.')[1]));
-    currentUserRole = payload['http://schemas.microsoft.com/ws/2008/06/identity/claims/role'] || 'User';
+    parseTokenPayload();
     showDashboard();
 } else {
     updatePromo('login');

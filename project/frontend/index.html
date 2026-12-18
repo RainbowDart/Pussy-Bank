@@ -244,12 +244,19 @@
 </section>
 
             <section id="credits" class="panel">
-                <div class="panel-header">
-                    <h2>Кредиты</h2>
-                    <button class="btn btn-small" onclick="openCreditForm()">Взять кредит</button>
-                </div>
-                <div id="credits-list" class="list"></div>
-            </section>
+				<div class="panel-header">
+					<h2>Кредиты</h2>
+					<button class="btn btn-small" onclick="openCreditForm()">Подать заявку</button>
+				</div>
+
+					<h3 class="subhead">Мои кредиты</h3>
+					<div id="credits-list" class="list"></div>
+
+					<div id="pending-credits-block" style="display:none; margin-top:24px">
+					<h3 class="subhead">Заявки на рассмотрении (сотрудник / админ)</h3>
+					<div id="pending-credits-list" class="list"></div>
+				</div>
+			</section>
 
             <section id="transactions" class="panel">
                 <div class="panel-header">

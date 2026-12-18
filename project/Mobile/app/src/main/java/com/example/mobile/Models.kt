@@ -41,6 +41,12 @@ data class Stock(
     val price: Double = 0.0, val updatedAt: String = ""
 )
 
+data class UserStock(
+    val id: Int = 0, val userId: Int = 0, val stockId: Int = 0,
+    val quantity: Int = 0, val averagePrice: Double = 0.0,
+    val purchasedAt: String = "", val stock: Stock? = null
+)
+
 data class SupportTicket(
     val id: Int = 0, val userId: Int = 0, val subject: String = "",
     val message: String = "", val status: String = "Open", val createdAt: String = ""
@@ -49,7 +55,14 @@ data class SupportTicket(
 data class PortfolioItem(
     val id: Int = 0, val stockId: Int = 0, val ticker: String? = null,
     val companyName: String? = null, val quantity: Int = 0, val averagePrice: Double = 0.0,
-    val currentPrice: Double = 0.0, val profit: Double = 0.0
+    val currentPrice: Double = 0.0, val currentValue: Double = 0.0, val profit: Double = 0.0
+)
+
+data class PortfolioResponse(
+    val items: List<PortfolioItem> = emptyList(),
+    val totalInvested: Double = 0.0,
+    val totalCurrent: Double = 0.0,
+    val totalProfit: Double = 0.0
 )
 
 data class LoginDto(val email: String, val password: String)
@@ -63,4 +76,5 @@ data class CreditDto(val amount: Double, val interestRate: Double, val termMonth
 data class CashbackDto(val categoryId: Int, val balance: Double)
 data class NewTicketDto(val subject: String, val message: String)
 data class RoleDto(val role: String)
+data class BuyStockDto(val stockId: Int, val accountId: Int, val quantity: Int)
 data class BuyResult(val message: String = "", val total: Double = 0.0, val balance: Double = 0.0)

@@ -6,6 +6,7 @@ import android.widget.Button
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.Toolbar
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -17,6 +18,9 @@ class StocksActivity : AppCompatActivity() {
     private val portfolioAdapter = RowAdapter()
     private lateinit var tvStocksState: TextView
     private lateinit var tvPortfolioState: TextView
+    private lateinit var tvTotalInvested: TextView
+    private lateinit var tvTotalCurrent: TextView
+    private lateinit var tvTotalProfit: TextView
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -30,6 +34,9 @@ class StocksActivity : AppCompatActivity() {
 
         tvStocksState = findViewById(R.id.tvStocksState)
         tvPortfolioState = findViewById(R.id.tvPortfolioState)
+        tvTotalInvested = findViewById(R.id.tvTotalInvested)
+        tvTotalCurrent = findViewById(R.id.tvTotalCurrent)
+        tvTotalProfit = findViewById(R.id.tvTotalProfit)
 
         findViewById<RecyclerView>(R.id.rvStocks).apply {
             layoutManager = LinearLayoutManager(this@StocksActivity)
@@ -94,24 +101,32 @@ class StocksActivity : AppCompatActivity() {
 
     private fun loadPortfolio() {
         lifecycleScope.launch {
-            when (val r = ApiService.getList<PortfolioItem>("stocks/portfolio")) {
+            when (val r = ApiService.get<PortfolioResponse>("stocks/portfolio")) {
                 is ApiResult.Success -> {
-                    tvPortfolioState.visibility = if (r.data.isEmpty()) View.VISIBLE else View.GONE
+                    val p = r.data
+                    tvTotalInvested.text = "Вложено: ${DisplayConverters.money(p.totalInvested)} ₽"
+                    tvTotalCurrent.text = "Текущая стоимость: ${DisplayConverters.money(p.totalCurrent)} ₽"
+                    tvTotalProfit.text = "Прибыль: ${if (p.totalProfit >= 0) "+" else ""}${DisplayConverters.money(p.totalProfit)} ₽"
+                    tvTotalProfit.setTextColor(
+                        ContextCompat.getColor(this@StocksActivity, if (p.totalProfit >= 0) R.color.success else R.color.danger)
+                    )
+
+                    tvPortfolioState.visibility = if (p.items.isEmpty()) View.VISIBLE else View.GONE
                     tvPortfolioState.text = "Портфель пуст"
-                    portfolioAdapter.submit(r.data.map { p ->
+                    portfolioAdapter.submit(p.items.map { it ->
                         Row(
-                            title = "${p.ticker ?: "Акция #${p.stockId}"} · ${p.quantity} шт",
-                            subtitle = "Средняя ${DisplayConverters.money(p.averagePrice)} ₽ · текущая ${DisplayConverters.money(p.currentPrice)} ₽",
-                            meta = "Стоимость ${DisplayConverters.money(p.currentPrice * p.quantity)} ₽",
-                            tag = (if (p.profit >= 0) "+" else "") + DisplayConverters.money(p.profit) + " ₽",
-                            tagColor = if (p.profit >= 0) R.color.success else R.color.danger,
+                            title = "${it.ticker ?: "Акция #${it.stockId}"} · ${it.quantity} шт",
+                            subtitle = "Средняя ${DisplayConverters.money(it.averagePrice)} ₽ · текущая ${DisplayConverters.money(it.currentPrice)} ₽",
+                            meta = "Стоимость ${DisplayConverters.money(it.currentValue)} ₽",
+                            tag = (if (it.profit >= 0) "+" else "") + DisplayConverters.money(it.profit) + " ₽",
+                            tagColor = if (it.profit >= 0) R.color.success else R.color.danger,
                             action1 = "Купить ещё",
-                            onAction1 = { buy(p.stockId, p.ticker ?: "#${p.stockId}") },
+                            onAction1 = { buy(it.stockId, it.ticker ?: "#${it.stockId}") },
                             action2 = if (SessionService.canDelete) "Удалить" else null,
                             onAction2 = if (SessionService.canDelete) ({
                                 DisplayConverters.confirm(this@StocksActivity, "Удаление", "Удалить запись портфеля?") {
                                     runApi {
-                                        ApiService.delete("stocks/portfolio/${p.id}").orThrow()
+                                        ApiService.delete("stocks/portfolio/${it.id}").orThrow()
                                         DisplayConverters.toast(this@StocksActivity, "Удалено")
                                         loadPortfolio()
                                     }
@@ -143,9 +158,7 @@ class StocksActivity : AppCompatActivity() {
                     DisplayConverters.toast(this@StocksActivity, "Введи количество")
                 } else {
                     runApi {
-                        val res = ApiService.post<BuyResult>("stocks/buy", mapOf(
-                            "stockId" to stockId, "accountId" to acc.id, "quantity" to qty
-                        )).orThrow()
+                        val res = ApiService.post<BuyResult>("stocks/buy", BuyStockDto(stockId, acc.id, qty)).orThrow()
                         DisplayConverters.toast(this@StocksActivity, res.message)
                         loadStocks()
                         loadPortfolio()
@@ -166,9 +179,7 @@ class StocksActivity : AppCompatActivity() {
                 DisplayConverters.toast(this, "Введи цену")
             } else {
                 runApi {
-                    ApiService.post<Stock>("stocks", mapOf(
-                        "ticker" to v["ticker"]!!, "companyName" to v["name"]!!, "price" to price
-                    )).orThrow()
+                    ApiService.post<Stock>("stocks", Stock(ticker = v["ticker"]!!, companyName = v["name"]!!, price = price)).orThrow()
                     DisplayConverters.toast(this@StocksActivity, "Акция добавлена")
                     loadStocks()
                 }

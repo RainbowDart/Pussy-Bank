@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="bg">#0E1A20</color>
-    <color name="surface">#16242C</color>
-    <color name="ink">#E7EDF1</color>
-    <color name="muted">#93A3B1</color>
-    <color name="outline">#2A3B45</color>
-    <color name="primary">#2FA3AE</color>
-    <color name="primaryDark">#1E7480</color>
-    <color name="onPrimary">#06282C</color>
-    <color name="accent">#E8B04B</color>
-    <color name="success">#58B380</color>
-    <color name="danger">#E06C5F</color>
+    <color name="bg">#070D17</color>
+    <color name="surface">#0B1220</color>
+    <color name="ink">#E5ECF7</color>
+    <color name="muted">#7C8BA1</color>
+    <color name="outline">#1A2740</color>
+    <color name="primary">#2563EB</color>
+    <color name="primaryDark">#1E40AF</color>
+    <color name="onPrimary">#FFFFFF</color>
+    <color name="accent">#60A5FA</color>
+    <color name="success">#34D399</color>
+    <color name="danger">#F87171</color>
 </resources>

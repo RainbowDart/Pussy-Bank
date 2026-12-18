@@ -1047,7 +1047,7 @@ async function changeRole(userId, role) {
     loadUsers();
 }
 
-// === СТАРТ ===
+// === СТАРТ === 
 applySavedTheme();
 
 if (token && currentUser) {

@@ -14,14 +14,14 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="48dp"
-            android:text="P-Bank"
+            android:layout_marginTop="40dp"
+            android:text="P-BANK"
             android:textColor="@color/ink"
             android:textSize="32sp"
             android:textStyle="bold" />
 
         <TextView
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
             android:text="Система управления банковскими продуктами"
@@ -35,7 +35,9 @@
             android:layout_marginTop="32dp"
             android:hint="Email"
             android:inputType="textEmailAddress"
-            android:minHeight="48dp" />
+            android:minHeight="48dp"
+            android:textColor="@color/ink"
+            android:textColorHint="@color/muted" />
 
         <EditText
             android:id="@+id/etPassword"
@@ -44,7 +46,9 @@
             android:layout_marginTop="12dp"
             android:hint="Пароль"
             android:inputType="textPassword"
-            android:minHeight="48dp" />
+            android:minHeight="48dp"
+            android:textColor="@color/ink"
+            android:textColorHint="@color/muted" />
 
         <Button
             android:id="@+id/btnLogin"
@@ -68,6 +72,6 @@
             android:layout_marginTop="16dp"
             android:padding="8dp"
             android:text="Нет аккаунта? Зарегистрироваться"
-            android:textColor="?attr/colorPrimary" />
+            android:textColor="@color/primary" />
     </LinearLayout>
 </ScrollView>

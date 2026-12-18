@@ -1,0 +1,155 @@
+<Page x:Class="Desktop.Views.AdminPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+      xmlns:local="clr-namespace:Desktop.Views"
+      mc:Ignorable="d"
+      d:DesignHeight="760"
+      d:DesignWidth="1100"
+      Title="Админ-панель"
+      TextElement.Foreground="{StaticResource TextPrimaryBrush}">
+    <Grid>
+        <ScrollViewer x:Name="AdminContent"
+                      VerticalScrollBarVisibility="Auto"
+                      HorizontalScrollBarVisibility="Disabled">
+            <Grid Margin="32,24,32,32">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <Border Grid.Row="0" Style="{StaticResource PanelStyle}" Padding="18,14" Margin="0,0,0,16">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="1" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0" Margin="0,0,32,0">
+                            <TextBlock Text="ПОЛЬЗОВАТЕЛЕЙ" Style="{StaticResource MetricLabelStyle}" />
+                            <TextBlock x:Name="UserCountText" Text="0" Style="{StaticResource MetricValueStyle}" />
+                        </StackPanel>
+                        <Border Grid.Column="1" Width="1" Margin="0,2,32,2" Background="{StaticResource BorderBrush}" />
+                        <StackPanel Grid.Column="2">
+                            <TextBlock Text="АДМИНИСТРАТОРОВ" Style="{StaticResource MetricLabelStyle}" />
+                            <TextBlock x:Name="AdminCountText" Text="0" Style="{StaticResource MetricValueStyle}" />
+                        </StackPanel>
+                        <Button Grid.Column="3"
+                                Content="Обновить"
+                                Style="{StaticResource SecondaryButtonStyle}"
+                                Height="34"
+                                Padding="16,0"
+                                VerticalAlignment="Center"
+                                Click="Refresh_Click" />
+                    </Grid>
+                </Border>
+
+                <TextBlock Grid.Row="1" x:Name="StatusText" Style="{StaticResource StatusTextStyle}" />
+
+                <Border Grid.Row="2" Style="{StaticResource PanelStyle}" MinHeight="360">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <Border Grid.Row="0" Style="{StaticResource PanelHeaderStyle}">
+                            <Grid>
+                                <TextBlock Text="СПИСОК ПОЛЬЗОВАТЕЛЕЙ" Style="{StaticResource SectionLabelStyle}" />
+                                <TextBlock Text="ID, ФИО, email и роль"
+                                           FontSize="11"
+                                           Foreground="{StaticResource TextMutedBrush}"
+                                           HorizontalAlignment="Right" />
+                            </Grid>
+                        </Border>
+
+                        <DataGrid Grid.Row="1" x:Name="UsersGrid" Visibility="Collapsed">
+                            <DataGrid.Columns>
+                                <DataGridTemplateColumn Header="ID" Width="70">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding Id}"
+                                                       Foreground="{StaticResource TextSecondaryBrush}" />
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+
+                                <DataGridTemplateColumn Header="ФИО" Width="1.4*">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding FullName}"
+                                                       TextTrimming="CharacterEllipsis" />
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+
+                                <DataGridTemplateColumn Header="EMAIL" Width="1.3*">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding Email}"
+                                                       Foreground="{StaticResource TextSecondaryBrush}"
+                                                       TextTrimming="CharacterEllipsis" />
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+
+                                <DataGridTemplateColumn Header="РОЛЬ" Width="210">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <ComboBox Height="32"
+                                                      Padding="10,0,36,0"
+                                                      ItemsSource="{Binding Roles, RelativeSource={RelativeSource AncestorType={x:Type Page}}}"
+                                                      SelectedItem="{Binding Role, Mode=OneWay}"
+                                                      SelectionChanged="RoleCombo_SelectionChanged" />
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                            </DataGrid.Columns>
+                        </DataGrid>
+
+                        <StackPanel Grid.Row="1"
+                                    x:Name="EmptyState"
+                                    VerticalAlignment="Center"
+                                    HorizontalAlignment="Center"
+                                    Margin="20">
+                            <TextBlock Text="Пользователей пока нет" Style="{StaticResource EmptyTitleStyle}" />
+                            <TextBlock Text="После регистрации пользователи появятся в этом списке."
+                                       Style="{StaticResource EmptyHintStyle}" />
+                        </StackPanel>
+
+                        <Border Grid.Row="2"
+                                BorderBrush="{StaticResource BorderSoftBrush}"
+                                BorderThickness="0,1,0,0"
+                                Padding="18,12">
+                            <TextBlock Text="Роль применяется сразу. Для собственной учётной записи новая роль вступит в силу после повторного входа."
+                                       FontSize="11"
+                                       Foreground="{StaticResource TextMutedBrush}"
+                                       TextWrapping="Wrap" />
+                        </Border>
+                    </Grid>
+                </Border>
+            </Grid>
+        </ScrollViewer>
+
+        <Grid x:Name="AccessDeniedPanel" Visibility="Collapsed">
+            <Border Style="{StaticResource PanelStyle}" Width="460" Padding="30,28" VerticalAlignment="Center" HorizontalAlignment="Center">
+                <StackPanel>
+                    <TextBlock Text="ДОСТУП ОГРАНИЧЕН"
+                               FontSize="10"
+                               FontWeight="SemiBold"
+                               Foreground="{StaticResource DangerBrush}" />
+                    <TextBlock Text="Админ-панель доступна только роли Admin."
+                               Style="{StaticResource FormTitleStyle}"
+                               Margin="0,10,0,0" />
+                    <TextBlock Text="Текущая учётная запись не имеет прав на управление пользователями и их ролями."
+                               Style="{StaticResource BodyMutedStyle}"
+                               Margin="0,10,0,0" />
+                </StackPanel>
+            </Border>
+        </Grid>
+    </Grid>
+</Page>

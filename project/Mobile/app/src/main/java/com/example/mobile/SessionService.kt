@@ -33,7 +33,7 @@ object SessionService {
     val canDelete: Boolean get() = isAdmin
 
     var darkTheme: Boolean
-        get() = prefs.getBoolean("darkTheme", false)
+        get() = prefs.getBoolean("darkTheme", true)
         set(value) { prefs.edit().putBoolean("darkTheme", value).apply() }
 
     fun saveAuth(auth: AuthResponse) {

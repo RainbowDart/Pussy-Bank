@@ -26,7 +26,6 @@ C:\Users\student\Source\Repos\Pussy-Bank\project\Desktop\bin\Debug\Desktop.exe.c
 C:\Users\student\Source\Repos\Pussy-Bank\project\Desktop\bin\Debug\Desktop.exe
 C:\Users\student\Source\Repos\Pussy-Bank\project\Desktop\bin\Debug\Desktop.pdb
 C:\Users\student\Source\Repos\Pussy-Bank\project\Desktop\obj\Debug\Desktop.csproj.AssemblyReference.cache
-C:\Users\student\Source\Repos\Pussy-Bank\project\Desktop\obj\Debug\Desktop.exe.config
 C:\Users\student\Source\Repos\Pussy-Bank\project\Desktop\obj\Debug\MainWindow.baml
 C:\Users\student\Source\Repos\Pussy-Bank\project\Desktop\obj\Debug\Themes\DarkTheme.baml
 C:\Users\student\Source\Repos\Pussy-Bank\project\Desktop\obj\Debug\MainWindow.g.cs

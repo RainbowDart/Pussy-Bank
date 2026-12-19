@@ -95,7 +95,7 @@ namespace Desktop
             List<NavEntry> entries = new List<NavEntry>
             {
                 new NavEntry("01", "Счета", "Остатки, реквизиты и открытие нового счёта", () => new AccountsPage()),
-                new NavEntry("09", "Админ-панель", "Пользователи и управление ролями", () => new CardsPage())
+                new NavEntry("02", "Карты", "Выпуск, блокировка и обслуживание карт", () => new CardsPage())
             };
             if (SessionService.IsAdmin)
             {

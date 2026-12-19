@@ -90,17 +90,21 @@ namespace Desktop
         }
 
         private List<NavEntry> BuildNavigation()
+
         {
-            // Stage 1 ships with one working section. Ready-made pages for the remaining
-            // sections are stored in project\Desktop\ReadyPages; their navigation entries
-            // are listed in ReadyPages\README.md.
             List<NavEntry> entries = new List<NavEntry>
             {
-                new NavEntry("01", "Счета", "Остатки, реквизиты и открытие нового счёта", () => new AccountsPage())
+                new NavEntry("01", "Счета", "Остатки, реквизиты и открытие нового счёта", () => new AccountsPage()),
+                new NavEntry("09", "Админ-панель", "Пользователи и управление ролями", () => new CardsPage())
             };
+            if (SessionService.IsAdmin)
+            {
+                entries.Add(new NavEntry("09", "Админ-панель", "Пользователи и управление ролями", () => new AdminPage()));
+            }
 
             return entries;
         }
+
 
         private void NavList_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {

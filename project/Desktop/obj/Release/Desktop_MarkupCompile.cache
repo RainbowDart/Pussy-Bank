@@ -4,17 +4,17 @@
 winexe
 C#
 .cs
-C:\Users\student\source\repos\Pussy-Bank\project\Desktop\obj\Release\
+C:\Users\Никита\source\repos\Pussy-Bank\project\Desktop\obj\Release\
 Desktop
 none
 false
 TRACE
-C:\Users\student\source\repos\Pussy-Bank\project\Desktop\App.xaml
-5-2047756241
+C:\Users\Никита\source\repos\Pussy-Bank\project\Desktop\App.xaml
+7-1885146465
 
-231175048682
+25-1121378182
 16-1692900346
-MainWindow.xaml;Themes\DarkTheme.xaml;Views\LoginPage.xaml;Views\RegisterPage.xaml;Views\AccountsPage.xaml;
+MainWindow.xaml;Themes\DarkTheme.xaml;Views\AdminPage.xaml;Views\CardsPage.xaml;Views\LoginPage.xaml;Views\RegisterPage.xaml;Views\AccountsPage.xaml;
 
 True
 

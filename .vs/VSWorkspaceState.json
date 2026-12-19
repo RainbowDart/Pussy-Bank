@@ -1,7 +1,10 @@
 {
   "ExpandedNodes": [
-    ""
+    "",
+    "\\project",
+    "\\project\\Desktop",
+    "\\project\\Desktop\\Views"
   ],
-  "SelectedNode": "\\PBank.sln",
+  "SelectedNode": "\\project\\Desktop\\Desktop.slnx",
   "PreviewInSolutionExplorer": false
 }

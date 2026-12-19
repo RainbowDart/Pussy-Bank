@@ -27,8 +27,7 @@ fun <T> ApiResult<T>.orThrow(): T = when (this) {
 
 object ApiService {
 
-    // Эмулятор: 10.0.2.2 = localhost ПК. Реальное устройство: IP ПК, напр. http://192.168.1.50:5088/api/
-    private const val BASE_URL = "http://10.0.2.2:5088/api/"
+   private const val BASE_URL = "http://localhost:5088/api/"
 
     private val JSON = "application/json; charset=utf-8".toMediaType()
     private val gson = Gson()

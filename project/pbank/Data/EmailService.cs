@@ -22,7 +22,6 @@ namespace PBank.Data
 
         public async Task SendCode(string toEmail, string code)
         {
-            // Если SMTP не настроен — просто пишем код в консоль (для локального теста)
             if (string.IsNullOrWhiteSpace(_password) ||
                 _password.Contains("ВСТАВЬ"))
             {

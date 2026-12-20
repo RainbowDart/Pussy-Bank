@@ -11,14 +11,13 @@ namespace PBank.Controllers
     [Authorize]
     public class UsersController : ControllerBase
     {
-        private readonly AppDbContext _context; 
+        private readonly AppDbContext _context;
 
         public UsersController(AppDbContext context)
         {
             _context = context;
         }
 
-        // GET: api/Users — только админ
         [Authorize(Roles = "Admin")]
         [HttpGet]
         public async Task<ActionResult<IEnumerable<User>>> GetUsers()
@@ -26,7 +25,21 @@ namespace PBank.Controllers
             return await _context.Users.ToListAsync();
         }
 
-        // GET: api/Users/5 — админ или сам пользователь
+        [Authorize(Roles = "Admin")]
+        [HttpGet("search")]
+        public async Task<ActionResult<IEnumerable<User>>> Search(string query)
+        {
+            if (string.IsNullOrWhiteSpace(query))
+                return await _context.Users.ToListAsync();
+
+            var q = query.Trim().ToLower();
+            return await _context.Users
+                .Where(u => u.FullName.ToLower().Contains(q)
+                         || u.Email.ToLower().Contains(q)
+                         || u.Id.ToString() == q)
+                .ToListAsync();
+        }
+
         [HttpGet("{id}")]
         public async Task<ActionResult<User>> GetUser(int id)
         {
@@ -42,7 +55,6 @@ namespace PBank.Controllers
             return user;
         }
 
-        // POST: api/Users — только админ
         [Authorize(Roles = "Admin")]
         [HttpPost]
         public async Task<ActionResult<User>> CreateUser(User user)
@@ -52,7 +64,6 @@ namespace PBank.Controllers
             return CreatedAtAction(nameof(GetUser), new { id = user.Id }, user);
         }
 
-        // PUT: api/Users/5 — админ или сам пользователь
         [HttpPut("{id}")]
         public async Task<IActionResult> UpdateUser(int id, User user)
         {
@@ -69,7 +80,6 @@ namespace PBank.Controllers
             return NoContent();
         }
 
-        // DELETE: api/Users/5 — только админ
         [Authorize(Roles = "Admin")]
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteUser(int id)
@@ -82,7 +92,6 @@ namespace PBank.Controllers
             return NoContent();
         }
 
-        // PATCH: api/Users/5/role — только админ
         [Authorize(Roles = "Admin")]
         [HttpPatch("{id}/role")]
         public async Task<IActionResult> ChangeRole(int id, [FromBody] RoleDto dto)

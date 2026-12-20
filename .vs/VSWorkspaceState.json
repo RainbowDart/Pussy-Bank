@@ -3,8 +3,9 @@
     "",
     "\\project",
     "\\project\\Desktop",
-    "\\project\\Desktop\\Views"
+    "\\project\\Desktop\\Views",
+    "\\project\\pbank\\Properties"
   ],
-  "SelectedNode": "\\project\\Desktop\\Desktop.slnx",
+  "SelectedNode": "\\project\\Desktop\\Desktop.csproj",
   "PreviewInSolutionExplorer": false
 }

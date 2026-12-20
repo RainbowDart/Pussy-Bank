@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using PBank.Data;
 using PBank.Models;
 using System.Security.Claims;
+using System.Text.Json;
 
 namespace PBank.Controllers
 {
@@ -13,29 +14,106 @@ namespace PBank.Controllers
     public class StocksController : ControllerBase
     {
         private readonly AppDbContext _context;
+        private readonly HttpClient _http;
+        private readonly IConfiguration _config;
 
-        public StocksController(AppDbContext context)
+        public StocksController(AppDbContext context, HttpClient http, IConfiguration config)
         {
             _context = context;
+            _http = http;
+            _config = config;
         }
 
-        // GET: api/Stocks — список акций + имитация движения цены
+        private string? FinnhubKey => _config["Finnhub:ApiKey"];
+
+        // GET: api/Stocks — реальные котировки (или имитация, если ключа нет)
         [HttpGet]
         public async Task<ActionResult<IEnumerable<Stock>>> GetStocks()
         {
             var stocks = await _context.Stocks.ToListAsync();
-            var rnd = new Random();
+            var key = FinnhubKey;
 
-            foreach (var s in stocks)
+            if (!string.IsNullOrWhiteSpace(key))
             {
-                // Колебание ±1.5% от текущей цены
-                decimal delta = Math.Round(s.Price * ((decimal)rnd.NextDouble() * 0.03m - 0.015m), 2);
-                s.Price = Math.Max(1, s.Price + delta);
-                s.UpdatedAt = DateTime.UtcNow;
+                foreach (var s in stocks)
+                {
+                    try
+                    {
+                        var url = $"https://finnhub.io/api/v1/quote?symbol={s.Ticker}&token={key}";
+                        var json = await _http.GetStringAsync(url);
+                        using var doc = JsonDocument.Parse(json);
+                        var root = doc.RootElement;
+
+                        if (root.TryGetProperty("c", out var c) && c.GetDecimal() > 0)
+                        {
+                            s.Price = c.GetDecimal();
+                            s.UpdatedAt = DateTime.UtcNow;
+                        }
+                    }
+                    catch
+                    {
+                        // fallback ниже
+                    }
+                }
+            }
+            else
+            {
+                var rnd = new Random();
+                foreach (var s in stocks)
+                {
+                    decimal delta = Math.Round(s.Price * ((decimal)rnd.NextDouble() * 0.03m - 0.015m), 2);
+                    s.Price = Math.Max(1, s.Price + delta);
+                    s.UpdatedAt = DateTime.UtcNow;
+                }
             }
 
             await _context.SaveChangesAsync();
             return stocks;
+        }
+
+        // GET: api/Stocks/chart/{ticker} — свечи для графика
+        [HttpGet("chart/{ticker}")]
+        public async Task<IActionResult> GetChart(string ticker)
+        {
+            var key = FinnhubKey;
+
+            if (!string.IsNullOrWhiteSpace(key))
+            {
+                try
+                {
+                    var to = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+                    var from = to - 24 * 3600; // последние 24 часа
+                    var url = $"https://finnhub.io/api/v1/stock/candle?symbol={ticker}&resolution=60&from={from}&to={to}&token={key}";
+                    var json = await _http.GetStringAsync(url);
+                    return Content(json, "application/json");
+                }
+                catch
+                {
+                    // fallback ниже
+                }
+            }
+
+            // Fallback: генерируем 24 точки вокруг текущей цены
+            var stock = await _context.Stocks.FirstOrDefaultAsync(s => s.Ticker == ticker);
+            decimal basePrice = stock?.Price ?? 100;
+            var rnd = new Random();
+            var timestamps = new List<long>();
+            var closes = new List<decimal>();
+            var now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+
+            for (int i = 23; i >= 0; i--)
+            {
+                timestamps.Add(now - i * 3600);
+                decimal delta = Math.Round(basePrice * ((decimal)rnd.NextDouble() * 0.04m - 0.02m), 2);
+                closes.Add(Math.Max(1, basePrice + delta));
+            }
+
+            return Ok(new
+            {
+                s = "ok",
+                t = timestamps,
+                c = closes
+            });
         }
 
         [Authorize(Roles = "Admin")]
@@ -58,7 +136,6 @@ namespace PBank.Controllers
             return NoContent();
         }
 
-        // POST: api/Stocks/buy — купить акцию
         [HttpPost("buy")]
         public async Task<IActionResult> BuyStock(BuyStockDto dto)
         {
@@ -83,7 +160,6 @@ namespace PBank.Controllers
 
             if (existing != null)
             {
-                // Пересчёт средней цены покупки
                 int newQty = existing.Quantity + dto.Quantity;
                 existing.AveragePrice = (existing.AveragePrice * existing.Quantity + total) / newQty;
                 existing.Quantity = newQty;
@@ -120,7 +196,6 @@ namespace PBank.Controllers
             });
         }
 
-        // GET: api/Stocks/portfolio — портфель пользователя + итог
         [HttpGet("portfolio")]
         public async Task<ActionResult> GetPortfolio()
         {
@@ -159,7 +234,6 @@ namespace PBank.Controllers
             });
         }
 
-        // DELETE: api/Stocks/portfolio/{id} — админ может удалить запись портфеля
         [Authorize(Roles = "Admin")]
         [HttpDelete("portfolio/{id}")]
         public async Task<IActionResult> DeletePortfolioItem(int id)

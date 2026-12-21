@@ -26,6 +26,7 @@ namespace PBank.Controllers
 
         private string? FinnhubKey => _config["Finnhub:ApiKey"];
 
+        // GET: api/Stocks — реальные котировки (или имитация, если ключа нет)
         [HttpGet]
         public async Task<ActionResult<IEnumerable<Stock>>> GetStocks()
         {
@@ -49,7 +50,10 @@ namespace PBank.Controllers
                             s.UpdatedAt = DateTime.UtcNow;
                         }
                     }
-                    catch { }
+                    catch
+                    {
+                        // fallback ниже
+                    }
                 }
             }
             else
@@ -67,6 +71,7 @@ namespace PBank.Controllers
             return stocks;
         }
 
+        // GET: api/Stocks/chart/{ticker} — свечи/точки для графика
         [HttpGet("chart/{ticker}")]
         public async Task<IActionResult> GetChart(string ticker)
         {
@@ -80,23 +85,44 @@ namespace PBank.Controllers
                     var from = to - 24 * 3600;
                     var url = $"https://finnhub.io/api/v1/stock/candle?symbol={ticker}&resolution=60&from={from}&to={to}&token={key}";
                     var json = await _http.GetStringAsync(url);
-                    return Content(json, "application/json");
+                    using var doc = JsonDocument.Parse(json);
+                    var root = doc.RootElement;
+
+                    if (root.TryGetProperty("s", out var status) && status.GetString() == "ok"
+                        && root.TryGetProperty("c", out var closes) && closes.GetArrayLength() > 1)
+                    {
+                        return Content(json, "application/json");
+                    }
+                    // no_data / ошибка — идём в fallback
                 }
-                catch { }
+                catch
+                {
+                    // fallback
+                }
             }
 
+            return await BuildFallbackChart(ticker);
+        }
+
+        private async Task<IActionResult> BuildFallbackChart(string ticker)
+        {
             var stock = await _context.Stocks.FirstOrDefaultAsync(s => s.Ticker == ticker);
             decimal basePrice = stock?.Price ?? 100;
+
             var rnd = new Random();
             var timestamps = new List<long>();
             var closes = new List<decimal>();
             var now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
 
+            // Плавная синусоида вокруг текущей цены + небольшой шум, шаг 1 час
+            double phase = rnd.NextDouble() * Math.PI * 2;
             for (int i = 23; i >= 0; i--)
             {
                 timestamps.Add(now - i * 3600);
-                decimal delta = Math.Round(basePrice * ((decimal)rnd.NextDouble() * 0.04m - 0.02m), 2);
-                closes.Add(Math.Max(1, basePrice + delta));
+                double wave = Math.Sin(phase + (23 - i) * 0.45) * 0.015;
+                double noise = (rnd.NextDouble() - 0.5) * 0.004;
+                decimal price = Math.Round(basePrice * (decimal)(1 + wave + noise), 2);
+                closes.Add(Math.Max(1, price));
             }
 
             return Ok(new { s = "ok", t = timestamps, c = closes });

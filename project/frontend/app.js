@@ -7,7 +7,7 @@ let pendingEmail = '';
 let pendingPassword = '';
 let confirmTimerId = null;
 
-const SECTION_META = {
+const SECTION_META = { 
     accounts:     { title: 'Счета',        sub: 'Остатки, реквизиты и открытие нового счёта' },
     cards:        { title: 'Карты',        sub: 'Выпуск, блокировка и управление картами' },
     transfers:    { title: 'Переводы',     sub: 'Переводы между счетами' },

@@ -9,7 +9,7 @@ using System.Security.Claims;
 namespace PBank.Controllers
 {
     [Route("api/[controller]")]
-    [ApiController]
+    [ApiController] 
     [Authorize]
     public class CashbacksController : ControllerBase
     {

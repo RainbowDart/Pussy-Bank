@@ -2,7 +2,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using PBank.Data;
-using PBank.Models;
+using PBank.Models; 
 using System.Security.Claims;
 using System.Text.Json;
 
@@ -71,7 +71,7 @@ namespace PBank.Controllers
             return stocks;
         }
 
-        // GET: api/Stocks/chart/{ticker} — свечи для графика
+        // GET: api/Stocks/chart/{ticker} — свечи/точки для графика
         [HttpGet("chart/{ticker}")]
         public async Task<IActionResult> GetChart(string ticker)
         {
@@ -82,38 +82,50 @@ namespace PBank.Controllers
                 try
                 {
                     var to = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-                    var from = to - 24 * 3600; // последние 24 часа
+                    var from = to - 24 * 3600;
                     var url = $"https://finnhub.io/api/v1/stock/candle?symbol={ticker}&resolution=60&from={from}&to={to}&token={key}";
                     var json = await _http.GetStringAsync(url);
-                    return Content(json, "application/json");
+                    using var doc = JsonDocument.Parse(json);
+                    var root = doc.RootElement;
+
+                    if (root.TryGetProperty("s", out var status) && status.GetString() == "ok"
+                        && root.TryGetProperty("c", out var closes) && closes.GetArrayLength() > 1)
+                    {
+                        return Content(json, "application/json");
+                    }
+                    // no_data / ошибка — идём в fallback
                 }
                 catch
                 {
-                    // fallback ниже
+                    // fallback
                 }
             }
 
-            // Fallback: генерируем 24 точки вокруг текущей цены
+            return await BuildFallbackChart(ticker);
+        }
+
+        private async Task<IActionResult> BuildFallbackChart(string ticker)
+        {
             var stock = await _context.Stocks.FirstOrDefaultAsync(s => s.Ticker == ticker);
             decimal basePrice = stock?.Price ?? 100;
+
             var rnd = new Random();
             var timestamps = new List<long>();
             var closes = new List<decimal>();
             var now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
 
+            // Плавная синусоида вокруг текущей цены + небольшой шум, шаг 1 час
+            double phase = rnd.NextDouble() * Math.PI * 2;
             for (int i = 23; i >= 0; i--)
             {
                 timestamps.Add(now - i * 3600);
-                decimal delta = Math.Round(basePrice * ((decimal)rnd.NextDouble() * 0.04m - 0.02m), 2);
-                closes.Add(Math.Max(1, basePrice + delta));
+                double wave = Math.Sin(phase + (23 - i) * 0.45) * 0.015;
+                double noise = (rnd.NextDouble() - 0.5) * 0.004;
+                decimal price = Math.Round(basePrice * (decimal)(1 + wave + noise), 2);
+                closes.Add(Math.Max(1, price));
             }
 
-            return Ok(new
-            {
-                s = "ok",
-                t = timestamps,
-                c = closes
-            });
+            return Ok(new { s = "ok", t = timestamps, c = closes });
         }
 
         [Authorize(Roles = "Admin")]
@@ -191,6 +203,55 @@ namespace PBank.Controllers
             return Ok(new
             {
                 message = $"Куплено {dto.Quantity} шт. {stock.Ticker} по {stock.Price} ₽",
+                total,
+                balance = account.Balance
+            });
+        }
+
+        [HttpPost("sell")]
+        public async Task<IActionResult> SellStock(BuyStockDto dto)
+        {
+            if (dto.Quantity <= 0) return BadRequest("Количество должно быть больше нуля");
+
+            var userId = int.Parse(User.FindFirst(ClaimTypes.NameIdentifier)?.Value);
+
+            var stock = await _context.Stocks.FindAsync(dto.StockId);
+            if (stock == null) return BadRequest("Акция не найдена");
+
+            var account = await _context.Accounts
+                .FirstOrDefaultAsync(a => a.Id == dto.AccountId && a.UserId == userId);
+            if (account == null) return BadRequest("Счёт не найден или не принадлежит вам");
+
+            var holding = await _context.UserStocks
+                .FirstOrDefaultAsync(u => u.UserId == userId && u.StockId == stock.Id);
+
+            if (holding == null || holding.Quantity < dto.Quantity)
+                return BadRequest("Недостаточно акций для продажи");
+
+            decimal total = stock.Price * dto.Quantity;
+
+            account.Balance += total;
+            holding.Quantity -= dto.Quantity;
+
+            if (holding.Quantity == 0)
+            {
+                _context.UserStocks.Remove(holding);
+            }
+
+            _context.Transactions.Add(new Transaction
+            {
+                FromAccountId = account.Id,
+                ToAccountId = account.Id,
+                Amount = total,
+                Date = DateTime.UtcNow,
+                Type = $"Продажа {stock.Ticker} x{dto.Quantity}"
+            });
+
+            await _context.SaveChangesAsync();
+
+            return Ok(new
+            {
+                message = $"Продано {dto.Quantity} шт. {stock.Ticker} по {stock.Price} ₽",
                 total,
                 balance = account.Balance
             });

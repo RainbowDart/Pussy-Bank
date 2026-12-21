@@ -78,7 +78,7 @@ namespace PBank.Controllers
             _context.Entry(user).State = EntityState.Modified;
             await _context.SaveChangesAsync();
             return NoContent();
-        }
+        } 
 
         [Authorize(Roles = "Admin")]
         [HttpDelete("{id}")]

@@ -231,7 +231,7 @@ namespace PBank.Controllers
         public int TermMonths { get; set; }
     }
 
-    public class ApproveCreditDto
+    public class ApproveCreditDto 
     {
         public decimal Amount { get; set; }
         public decimal InterestRate { get; set; }

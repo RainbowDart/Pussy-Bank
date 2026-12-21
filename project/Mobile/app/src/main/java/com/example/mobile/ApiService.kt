@@ -39,8 +39,12 @@ object ApiService {
     suspend fun request(method: String, path: String, body: Any? = null): ApiResult<String> =
         withContext(Dispatchers.IO) {
             try {
+                val token = SessionService.token
+                val isAuthCall = path.startsWith("auth/")
+
                 val b = Request.Builder().url(BASE_URL + path)
-                SessionService.token?.let { b.header("Authorization", "Bearer $it") }
+                token?.let { b.header("Authorization", "Bearer $it") }
+
                 val rb = body?.let { gson.toJson(it).toRequestBody(JSON) }
                 val empty = "".toRequestBody(JSON)
                 when (method) {
@@ -50,10 +54,17 @@ object ApiService {
                     "PATCH" -> b.patch(rb ?: empty)
                     "DELETE" -> if (rb != null) b.delete(rb) else b.delete()
                 }
+
                 client.newCall(b.build()).execute().use { resp ->
                     val text = resp.body?.string().orEmpty()
-                    if (resp.isSuccessful) ApiResult.Success(text)
-                    else ApiResult.Error(resp.code, extractError(resp.code, text))
+                    if (resp.isSuccessful) {
+                        ApiResult.Success(text)
+                    } else {
+                        if (resp.code == 401 && token != null && !isAuthCall) {
+                            SessionService.onSessionExpired()
+                        }
+                        ApiResult.Error(resp.code, extractError(resp.code, text))
+                    }
                 }
             } catch (e: IOException) {
                 ApiResult.Error(0, "Сервер недоступен. Проверь, что сервер запущен и адрес верный.")

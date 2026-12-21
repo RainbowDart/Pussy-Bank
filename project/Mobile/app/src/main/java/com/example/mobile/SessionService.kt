@@ -1,18 +1,28 @@
 package com.example.mobile
 
 import android.content.Context
+import android.content.Intent
 import android.content.SharedPreferences
+import android.os.Handler
+import android.os.Looper
 import android.util.Base64
 import org.json.JSONObject
 
 object SessionService {
 
+    const val EXTRA_SESSION_EXPIRED = "session_expired"
+
     private const val PREFS = "pbank_prefs"
     private lateinit var prefs: SharedPreferences
+    private lateinit var appContext: Context
+
+    @Volatile
+    private var expiryHandled = false
 
     fun init(context: Context) {
         if (!::prefs.isInitialized) {
-            prefs = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            appContext = context.applicationContext
+            prefs = appContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         }
     }
 
@@ -47,6 +57,7 @@ object SessionService {
             .putString("fullName", claims?.claim("unique_name", C_NAME))
             .putLong("exp", claims?.optLong("exp") ?: 0L)
             .apply()
+        expiryHandled = false
     }
 
     fun logout() {
@@ -54,6 +65,22 @@ object SessionService {
             .remove("token").remove("role").remove("userId")
             .remove("email").remove("fullName").remove("exp")
             .apply()
+    }
+
+    fun onSessionExpired() {
+        if (expiryHandled) return
+        expiryHandled = true
+        logout()
+        val main = Handler(Looper.getMainLooper())
+        main.post {
+            appContext.startActivity(
+                Intent(appContext, LoginActivity::class.java).apply {
+                    flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+                    putExtra(EXTRA_SESSION_EXPIRED, true)
+                }
+            )
+            main.postDelayed({ expiryHandled = false }, 1500L)
+        }
     }
 
     private const val C_ID = "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier"

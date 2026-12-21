@@ -45,7 +45,7 @@ namespace PBank.Controllers
 
             return CreatedAtAction(nameof(GetAccounts), new { id = account.Id }, account);
         }
-
+         
         // DELETE: api/Accounts/5 — только админ
         [Authorize(Roles = "Admin")]
         [HttpDelete("{id}")]

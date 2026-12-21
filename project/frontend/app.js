@@ -1,4 +1,7 @@
-const API_URL = 'http://localhost:5088/api';
+const API_URL = (location.hostname === 'localhost' || location.hostname === '127.0.0.1')
+    ? 'http://localhost:5088/api'
+    : `${location.protocol}//${location.hostname}:5088/api`;
+
 let token = localStorage.getItem('token') || '';
 let currentUser = localStorage.getItem('user') ? JSON.parse(localStorage.getItem('user')) : null;
 let currentUserRole = 'User';
@@ -749,19 +752,19 @@ function closeModal() {
 function openAccountForm() {
     openModal('Открыть счёт', `
         <label>Начальный баланс</label>
-        <input type="number" id="acc-balance" value="1000">
+        <input type="number" id="acc-balance-modal" value="0">
         <label>Валюта</label>
-        <select id="acc-currency"><option value="RUB">RUB</option><option value="USD">USD</option><option value="EUR">EUR</option></select>
+        <select id="acc-currency-modal"><option value="RUB">RUB</option><option value="USD">USD</option><option value="EUR">EUR</option></select>
         <label>Тип</label>
-        <select id="acc-type"><option value="Debit">Дебетовый</option><option value="Credit">Кредитный</option><option value="Broker">Брокерский</option></select>
+        <select id="acc-type-modal"><option value="Debit">Дебетовый</option><option value="Credit">Кредитный</option><option value="Broker">Брокерский</option></select>
         <button class="btn" onclick="createAccount()">Создать</button>
     `);
 }
 
 async function createAccount() {
-    const balance = parseFloat(document.getElementById('acc-balance').value);
-    const currency = document.getElementById('acc-currency').value;
-    const type = document.getElementById('acc-type').value;
+    const balance = parseFloat(document.getElementById('acc-balance-modal').value) || 0;
+    const currency = document.getElementById('acc-currency-modal').value;
+    const type = document.getElementById('acc-type-modal').value;
     try {
         await apiCall('/Accounts', 'POST', { balance, currency, type });
         closeModal();
@@ -1111,17 +1114,25 @@ async function deletePortfolioItem(id) {
 
 function openChart(ticker) {
     openModal('График ' + ticker, `
-        <canvas id="stock-chart" width="360" height="200" style="width:100%;background:var(--item-bg);border:1px solid var(--border);border-radius:4px"></canvas>
-        <p class="form-hint">Последние 24 часа</p>
+        <div style="position:relative">
+            <canvas id="stock-chart" width="360" height="200" style="width:100%;background:var(--item-bg);border:1px solid var(--border);border-radius:4px;cursor:crosshair"></canvas>
+            <div id="chart-tooltip" style="position:absolute;display:none;pointer-events:none;background:var(--panel-bg);border:1px solid var(--border);border-radius:4px;padding:4px 8px;font-size:11px;color:var(--text);white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,0.3)"></div>
+        </div>
+        <p class="form-hint">Последние 24 часа (наведите на точку)</p>
     `);
     apiCall(`/Stocks/chart/${ticker}`).then(data => {
-        drawChart(data.c || []);
+        const points = data.c || [];
+        const times = data.t || [];
+        window.__lastChartPoints = points;
+        window.__lastChartTimes = times;
+        drawChart(points, times);
+        attachChartHover();
     }).catch(e => {
         alert('Ошибка загрузки графика: ' + e.message);
     });
 }
 
-function drawChart(points) {
+function drawChart(points, times = []) {
     const canvas = document.getElementById('stock-chart');
     if (!canvas || !points || points.length === 0) return;
     const ctx = canvas.getContext('2d');
@@ -1131,19 +1142,110 @@ function drawChart(points) {
     const min = Math.min(...points);
     const max = Math.max(...points);
     const range = (max - min) || 1;
-    const pad = 20;
+
+    const padLeft = 48;
+    const padRight = 12;
+    const padTop = 18;
+    const padBottom = 26;
+
+    ctx.font = '10px Segoe UI';
+    ctx.fillStyle = 'rgba(255,255,255,0.45)';
+    ctx.strokeStyle = 'rgba(255,255,255,0.06)';
+    ctx.lineWidth = 1;
+
+    for (let i = 0; i <= 4; i++) {
+        const y = padTop + (h - padTop - padBottom) * (i / 4);
+        const val = max - (range * (i / 4));
+        ctx.beginPath();
+        ctx.moveTo(padLeft, y);
+        ctx.lineTo(w - padRight, y);
+        ctx.stroke();
+        ctx.fillText(val.toFixed(2), 4, y + 3);
+    }
+
+    const coords = points.map((p, i) => {
+        const x = padLeft + (i / (points.length - 1)) * (w - padLeft - padRight);
+        const y = h - padBottom - ((p - min) / range) * (h - padTop - padBottom);
+        return { x, y, value: p, index: i };
+    });
+
+    const grad = ctx.createLinearGradient(0, padTop, 0, h - padBottom);
+    grad.addColorStop(0, 'rgba(37, 99, 235, 0.35)');
+    grad.addColorStop(1, 'rgba(37, 99, 235, 0.02)');
+
+    ctx.beginPath();
+    ctx.moveTo(coords[0].x, h - padBottom);
+    coords.forEach(c => ctx.lineTo(c.x, c.y));
+    ctx.lineTo(coords[coords.length - 1].x, h - padBottom);
+    ctx.closePath();
+    ctx.fillStyle = grad;
+    ctx.fill();
 
     ctx.beginPath();
     ctx.strokeStyle = '#2563eb';
     ctx.lineWidth = 2;
-
-    points.forEach((p, i) => {
-        const x = pad + (i / (points.length - 1)) * (w - pad * 2);
-        const y = h - pad - ((p - min) / range) * (h - pad * 2);
-        if (i === 0) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
+    coords.forEach((c, i) => {
+        if (i === 0) ctx.moveTo(c.x, c.y);
+        else ctx.lineTo(c.x, c.y);
     });
     ctx.stroke();
+
+    coords.forEach(c => {
+        ctx.beginPath();
+        ctx.arc(c.x, c.y, 3, 0, Math.PI * 2);
+        ctx.fillStyle = '#2563eb';
+        ctx.fill();
+        ctx.strokeStyle = '#0b1220';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+    });
+
+    ctx.fillStyle = 'rgba(255,255,255,0.45)';
+    ctx.font = '10px Segoe UI';
+    const step = Math.max(1, Math.floor(points.length / 6));
+    for (let i = 0; i < points.length; i += step) {
+        const c = coords[i];
+        const dt = times[i] ? new Date(times[i] * 1000) : null;
+        const label = dt ? dt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : (i + 'ч');
+        ctx.fillText(label, c.x - 12, h - 8);
+    }
+}
+
+function attachChartHover() {
+    const canvas = document.getElementById('stock-chart');
+    const tooltip = document.getElementById('chart-tooltip');
+    if (!canvas || !tooltip) return;
+
+    canvas.onmousemove = (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const scaleX = canvas.width / rect.width;
+        const x = (e.clientX - rect.left) * scaleX;
+
+        const points = window.__lastChartPoints || [];
+        const times = window.__lastChartTimes || [];
+        if (points.length === 0) return;
+
+        const padLeft = 48;
+        const padRight = 12;
+        const usableW = canvas.width - padLeft - padRight;
+        const rel = (x - padLeft) / usableW;
+        let idx = Math.round(rel * (points.length - 1));
+        idx = Math.max(0, Math.min(points.length - 1, idx));
+
+        const price = points[idx];
+        const ts = times[idx];
+        const dt = ts ? new Date(ts * 1000) : null;
+        const timeLabel = dt ? dt.toLocaleString([], { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' }) : '';
+
+        tooltip.style.display = 'block';
+        tooltip.textContent = `${price.toFixed(2)} ₽ • ${timeLabel}`;
+        tooltip.style.left = Math.min(rect.width - 120, Math.max(0, e.clientX - rect.left + 10)) + 'px';
+        tooltip.style.top = (e.clientY - rect.top - 28) + 'px';
+    };
+
+    canvas.onmouseleave = () => {
+        if (tooltip) tooltip.style.display = 'none';
+    };
 }
 
 async function sendSupport() {

@@ -1,5 +1,6 @@
 package com.example.mobile
 
+import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import android.widget.Button
@@ -33,11 +34,16 @@ class RegisterActivity : AppCompatActivity() {
             }
             btnRegister.isEnabled = false
             tvError.visibility = View.GONE
+
             lifecycleScope.launch {
                 val dto = RegisterDto(email, password, fullName)
                 when (val res = ApiService.post<User>("auth/register", dto)) {
                     is ApiResult.Success -> {
-                        DisplayConverters.toast(this@RegisterActivity, "Регистрация успешна. Теперь войдите.")
+                        DisplayConverters.toast(this@RegisterActivity, "Код подтверждения отправлен на $email")
+                        startActivity(
+                            Intent(this@RegisterActivity, ConfirmActivity::class.java)
+                                .putExtra(ConfirmActivity.EXTRA_EMAIL, email)
+                        )
                         finish()
                     }
                     is ApiResult.Error -> {

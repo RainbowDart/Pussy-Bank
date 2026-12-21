@@ -8,3 +8,4 @@
 /.vs/Pussy-Bank/v17/DocumentLayout.backup.json
 /.vs/Pussy-Bank/v17/DocumentLayout.json
 *.vsidx
+.env

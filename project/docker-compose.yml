@@ -1,0 +1,33 @@
+version: "3.9"
+
+services:
+  pbank-api:
+    build:
+      context: ./PBank
+      dockerfile: Dockerfile
+    container_name: pbank-api
+    ports:
+      - "0.0.0.0:5088:5088"
+    volumes:
+      - ./PBank/pbank.db:/app/pbank.db
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Production
+      - ConnectionStrings__DefaultConnection=Data Source=/app/pbank.db
+      - Jwt__Key=${JWT_KEY}
+      - Jwt__Issuer=PBankAPI
+      - Jwt__Audience=PBankClient
+      - Smtp__Host=${SMTP_HOST}
+      - Smtp__Port=${SMTP_PORT}
+      - Smtp__Email=${SMTP_EMAIL}
+      - Smtp__Password=${SMTP_PASSWORD}
+      - Finnhub__ApiKey=${FINNHUB_API_KEY}
+    restart: unless-stopped
+
+  pbank-web:
+    image: nginx:alpine
+    container_name: pbank-web
+    ports:
+      - "0.0.0.0:8080:80"
+    volumes:
+      - ./Frontend:/usr/share/nginx/html:ro
+    restart: unless-stopped

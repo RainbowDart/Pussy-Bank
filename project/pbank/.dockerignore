@@ -1,0 +1,5 @@
+bin/
+obj/
+pbank.db
+*.db
+appsettings.Development.json

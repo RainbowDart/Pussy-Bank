@@ -90,17 +90,23 @@ using (var scope = app.Services.CreateScope())
         );
     }
 
-    if (!db.Stocks.Any())
+    var seedStocks = new[]
     {
-        db.Stocks.AddRange(
-            new Stock { Ticker = "AAPL", CompanyName = "Apple", Price = 180 },
-            new Stock { Ticker = "MSFT", CompanyName = "Microsoft", Price = 420 },
-            new Stock { Ticker = "GOOGL", CompanyName = "Alphabet", Price = 165 },
-            new Stock { Ticker = "AMZN", CompanyName = "Amazon", Price = 185 },
-            new Stock { Ticker = "TSLA", CompanyName = "Tesla", Price = 250 },
-            new Stock { Ticker = "SBER", CompanyName = "Сбербанк", Price = 280 },
-            new Stock { Ticker = "GAZP", CompanyName = "Газпром", Price = 130 }
-        );
+        new Stock { Ticker = "AAPL",  CompanyName = "Apple",     Price = 180 },
+        new Stock { Ticker = "MSFT",  CompanyName = "Microsoft", Price = 420 },
+        new Stock { Ticker = "GOOGL", CompanyName = "Alphabet",  Price = 165 },
+        new Stock { Ticker = "AMZN",  CompanyName = "Amazon",    Price = 185 },
+        new Stock { Ticker = "TSLA",  CompanyName = "Tesla",     Price = 250 },
+        new Stock { Ticker = "SBER",  CompanyName = "Сбербанк",  Price = 280 },
+        new Stock { Ticker = "GAZP",  CompanyName = "Газпром",   Price = 130 }
+    };
+
+    foreach (var s in seedStocks)
+    {
+        if (!db.Stocks.Any(x => x.Ticker == s.Ticker))
+        {
+            db.Stocks.Add(s);
+        }
     }
 
     db.SaveChanges();

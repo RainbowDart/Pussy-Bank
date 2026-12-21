@@ -7,7 +7,7 @@ let pendingEmail = '';
 let pendingPassword = '';
 let confirmTimerId = null;
 
-const SECTION_META = { 
+const SECTION_META = {
     accounts:     { title: 'Счета',        sub: 'Остатки, реквизиты и открытие нового счёта' },
     cards:        { title: 'Карты',        sub: 'Выпуск, блокировка и управление картами' },
     transfers:    { title: 'Переводы',     sub: 'Переводы между счетами' },
@@ -291,10 +291,16 @@ function showDashboard() {
     const badge = document.getElementById('access-badge');
     if (badge) badge.textContent = currentUserRole.toUpperCase();
 
-    if (currentUserRole === 'Admin' || currentUserRole === 'Employee') {
-        const adminTab = document.getElementById('admin-tab');
+    const adminTab = document.getElementById('admin-tab');
+    const addStockBtn = document.getElementById('add-stock-btn');
+
+    if (currentUserRole === 'Admin') {
         if (adminTab) adminTab.style.display = 'flex';
+        if (addStockBtn) addStockBtn.style.display = 'inline-block';
         loadUsers();
+    } else {
+        if (adminTab) adminTab.style.display = 'none';
+        if (addStockBtn) addStockBtn.style.display = 'none';
     }
 
     loadAllData();
@@ -323,7 +329,7 @@ async function loadAllData() {
         renderSupport(support);
         renderAdminSupport(support);
 
-        if (currentUserRole === 'Admin' || currentUserRole === 'Employee') {
+        if (currentUserRole === 'Admin') {
             const block = document.getElementById('pending-credits-block');
             if (block) block.style.display = 'block';
             const pending = await apiCall('/Credits/pending');
@@ -621,7 +627,10 @@ function renderPortfolio(portfolio) {
                 </div>
                 <div style="text-align:right">
                     <div class="title" style="color:${profitColor}">${p.profit.toFixed(2)} ₽</div>
-                    ${delBtn}
+                    <div style="display:flex;gap:6px;margin-top:6px;justify-content:flex-end">
+                        <button class="btn btn-small" onclick="openSellStockForm(${p.stockId}, '${p.ticker}', ${p.currentPrice}, ${p.quantity})">Продать</button>
+                        ${delBtn}
+                    </div>
                 </div>
             </div>
         `;
@@ -670,7 +679,7 @@ function renderSupport(tickets) {
 function renderAdminSupport(tickets) {
     const list = document.getElementById('admin-support-list');
     if (!list) return;
-    if (currentUserRole !== 'Admin' && currentUserRole !== 'Employee') {
+    if (currentUserRole !== 'Admin') {
         list.innerHTML = '';
         return;
     }
@@ -1063,6 +1072,31 @@ async function buyStock(stockId) {
     const quantity = parseInt(document.getElementById('buy-quantity').value);
     try {
         const res = await apiCall('/Stocks/buy', 'POST', { stockId, accountId, quantity });
+        alert(res.message);
+        closeModal();
+        loadAllData();
+    } catch (e) { alert('Ошибка: ' + e.message); }
+}
+
+function openSellStockForm(stockId, ticker, price, maxQty) {
+    const accountsHtml = Array.from(document.getElementById('from-account').options)
+        .map(o => `<option value="${o.value}">${o.text}</option>`).join('');
+    openModal(`Продать ${ticker}`, `
+        <label>Счёт зачисления</label>
+        <select id="sell-account">${accountsHtml}</select>
+        <label>Цена за шт.</label>
+        <input type="number" id="sell-price" value="${price}" disabled>
+        <label>Количество (макс. ${maxQty})</label>
+        <input type="number" id="sell-quantity" value="1" min="1" max="${maxQty}">
+        <button class="btn" onclick="sellStock(${stockId})">Продать</button>
+    `);
+}
+
+async function sellStock(stockId) {
+    const accountId = parseInt(document.getElementById('sell-account').value);
+    const quantity = parseInt(document.getElementById('sell-quantity').value);
+    try {
+        const res = await apiCall('/Stocks/sell', 'POST', { stockId, accountId, quantity });
         alert(res.message);
         closeModal();
         loadAllData();

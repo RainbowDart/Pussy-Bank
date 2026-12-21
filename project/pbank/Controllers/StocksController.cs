@@ -26,7 +26,6 @@ namespace PBank.Controllers
 
         private string? FinnhubKey => _config["Finnhub:ApiKey"];
 
-        // GET: api/Stocks — реальные котировки (или имитация, если ключа нет)
         [HttpGet]
         public async Task<ActionResult<IEnumerable<Stock>>> GetStocks()
         {
@@ -50,10 +49,7 @@ namespace PBank.Controllers
                             s.UpdatedAt = DateTime.UtcNow;
                         }
                     }
-                    catch
-                    {
-                        // fallback ниже
-                    }
+                    catch { }
                 }
             }
             else
@@ -71,7 +67,6 @@ namespace PBank.Controllers
             return stocks;
         }
 
-        // GET: api/Stocks/chart/{ticker} — свечи для графика
         [HttpGet("chart/{ticker}")]
         public async Task<IActionResult> GetChart(string ticker)
         {
@@ -82,18 +77,14 @@ namespace PBank.Controllers
                 try
                 {
                     var to = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-                    var from = to - 24 * 3600; // последние 24 часа
+                    var from = to - 24 * 3600;
                     var url = $"https://finnhub.io/api/v1/stock/candle?symbol={ticker}&resolution=60&from={from}&to={to}&token={key}";
                     var json = await _http.GetStringAsync(url);
                     return Content(json, "application/json");
                 }
-                catch
-                {
-                    // fallback ниже
-                }
+                catch { }
             }
 
-            // Fallback: генерируем 24 точки вокруг текущей цены
             var stock = await _context.Stocks.FirstOrDefaultAsync(s => s.Ticker == ticker);
             decimal basePrice = stock?.Price ?? 100;
             var rnd = new Random();
@@ -108,12 +99,7 @@ namespace PBank.Controllers
                 closes.Add(Math.Max(1, basePrice + delta));
             }
 
-            return Ok(new
-            {
-                s = "ok",
-                t = timestamps,
-                c = closes
-            });
+            return Ok(new { s = "ok", t = timestamps, c = closes });
         }
 
         [Authorize(Roles = "Admin")]
@@ -191,6 +177,55 @@ namespace PBank.Controllers
             return Ok(new
             {
                 message = $"Куплено {dto.Quantity} шт. {stock.Ticker} по {stock.Price} ₽",
+                total,
+                balance = account.Balance
+            });
+        }
+
+        [HttpPost("sell")]
+        public async Task<IActionResult> SellStock(BuyStockDto dto)
+        {
+            if (dto.Quantity <= 0) return BadRequest("Количество должно быть больше нуля");
+
+            var userId = int.Parse(User.FindFirst(ClaimTypes.NameIdentifier)?.Value);
+
+            var stock = await _context.Stocks.FindAsync(dto.StockId);
+            if (stock == null) return BadRequest("Акция не найдена");
+
+            var account = await _context.Accounts
+                .FirstOrDefaultAsync(a => a.Id == dto.AccountId && a.UserId == userId);
+            if (account == null) return BadRequest("Счёт не найден или не принадлежит вам");
+
+            var holding = await _context.UserStocks
+                .FirstOrDefaultAsync(u => u.UserId == userId && u.StockId == stock.Id);
+
+            if (holding == null || holding.Quantity < dto.Quantity)
+                return BadRequest("Недостаточно акций для продажи");
+
+            decimal total = stock.Price * dto.Quantity;
+
+            account.Balance += total;
+            holding.Quantity -= dto.Quantity;
+
+            if (holding.Quantity == 0)
+            {
+                _context.UserStocks.Remove(holding);
+            }
+
+            _context.Transactions.Add(new Transaction
+            {
+                FromAccountId = account.Id,
+                ToAccountId = account.Id,
+                Amount = total,
+                Date = DateTime.UtcNow,
+                Type = $"Продажа {stock.Ticker} x{dto.Quantity}"
+            });
+
+            await _context.SaveChangesAsync();
+
+            return Ok(new
+            {
+                message = $"Продано {dto.Quantity} шт. {stock.Ticker} по {stock.Price} ₽",
                 total,
                 balance = account.Balance
             });

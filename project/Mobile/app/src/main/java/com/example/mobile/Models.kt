@@ -65,9 +65,14 @@ data class PortfolioResponse(
     val totalProfit: Double = 0.0
 )
 
+
 data class LoginDto(val email: String, val password: String)
 data class RegisterDto(val email: String, val password: String, val fullName: String)
 data class AuthResponse(val token: String = "", val role: String = "")
+
+data class ConfirmDto(val email: String, val code: String)
+data class ResendDto(val email: String)
+
 data class NewAccountDto(val balance: Double, val currency: String = "RUB", val type: String = "Debit")
 data class NewCardDto(val accountId: Int)
 data class TransferDto(val fromAccountId: Int, val toAccountId: Int, val amount: Double)

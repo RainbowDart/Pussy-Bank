@@ -11,7 +11,7 @@
 <!-- ==================== ЭКРАН АВТОРИЗАЦИИ ==================== -->
 <div id="auth-screen" class="screen active">
     <div class="auth-layout">
-        <aside class="auth-promo">
+        <aside class="auth-promo"> 
             <div class="brand">
                 <span class="brand-mark">P</span>
                 <span class="brand-name">P-BANK <small>ONLINE</small></span>
@@ -199,64 +199,64 @@
             </section>
 
             <section id="transfers" class="panel">
-    <div class="panel-header">
-        <h2>Переводы</h2>
-        <span class="panel-hint">Между своими счетами и другим клиентам</span>
-    </div>
-    <div class="side-card" style="max-width:640px">
-        <div class="form-kicker">НОВЫЙ ПЕРЕВОД</div>
-        <h3>Отправить деньги</h3>
+                <div class="panel-header">
+                    <h2>Переводы</h2>
+                    <span class="panel-hint">Между своими счетами и другим клиентам</span>
+                </div>
+                <div class="side-card" style="max-width:640px">
+                    <div class="form-kicker">НОВЫЙ ПЕРЕВОД</div>
+                    <h3>Отправить деньги</h3>
 
-        <label>СЧЁТ СПИСАНИЯ</label>
-        <select id="from-account"></select>
+                    <label>СЧЁТ СПИСАНИЯ</label>
+                    <select id="from-account"></select>
 
-        <label>СПОСОБ ПОЛУЧЕНИЯ</label>
-        <select id="transfer-mode" onchange="onTransferModeChange()">
-            <option value="account">По счёту</option>
-            <option value="email">По email</option>
-            <option value="name">По имени</option>
-        </select>
+                    <label>СПОСОБ ПОЛУЧЕНИЯ</label>
+                    <select id="transfer-mode" onchange="onTransferModeChange()">
+                        <option value="account">По счёту</option>
+                        <option value="email">По email</option>
+                        <option value="name">По имени</option>
+                    </select>
 
-        <div id="transfer-target-account">
-            <label>СЧЁТ ПОЛУЧАТЕЛЯ</label>
-            <select id="to-account"></select>
-        </div>
+                    <div id="transfer-target-account">
+                        <label>СЧЁТ ПОЛУЧАТЕЛЯ</label>
+                        <select id="to-account"></select>
+                    </div>
 
-        <div id="transfer-target-email" style="display:none">
-            <label>EMAIL ПОЛУЧАТЕЛЯ</label>
-            <input type="email" id="to-email" placeholder="user@gmail.com">
-        </div>
+                    <div id="transfer-target-email" style="display:none">
+                        <label>EMAIL ПОЛУЧАТЕЛЯ</label>
+                        <input type="email" id="to-email" placeholder="user@gmail.com">
+                    </div>
 
-        <div id="transfer-target-name" style="display:none">
-            <label>ИМЯ ПОЛУЧАТЕЛЯ (ФИО)</label>
-            <input type="text" id="to-name" placeholder="Владислав">
-        </div>
+                    <div id="transfer-target-name" style="display:none">
+                        <label>ИМЯ ПОЛУЧАТЕЛЯ (ФИО)</label>
+                        <input type="text" id="to-name" placeholder="Владислав">
+                    </div>
 
-        <label>СУММА</label>
-        <input type="number" id="transfer-amount" min="1" placeholder="0">
+                    <label>СУММА</label>
+                    <input type="number" id="transfer-amount" min="1" placeholder="0">
 
-        <label>СООБЩЕНИЕ (НЕОБЯЗАТЕЛЬНО)</label>
-        <input type="text" id="transfer-message" maxlength="120" placeholder="Например: за обед">
+                    <label>СООБЩЕНИЕ (НЕОБЯЗАТЕЛЬНО)</label>
+                    <input type="text" id="transfer-message" maxlength="120" placeholder="Например: за обед">
 
-        <button class="btn" onclick="makeTransfer()">Перевести</button>
-        <p id="transfer-result" class="status"></p>
-    </div>
-</section>
+                    <button class="btn" onclick="makeTransfer()">Перевести</button>
+                    <p id="transfer-result" class="status"></p>
+                </div>
+            </section>
 
             <section id="credits" class="panel">
-				<div class="panel-header">
-					<h2>Кредиты</h2>
-					<button class="btn btn-small" onclick="openCreditForm()">Подать заявку</button>
-				</div>
+                <div class="panel-header">
+                    <h2>Кредиты</h2>
+                    <button class="btn btn-small" onclick="openCreditForm()">Подать заявку</button>
+                </div>
 
-					<h3 class="subhead">Мои кредиты</h3>
-					<div id="credits-list" class="list"></div>
+                <h3 class="subhead">Мои кредиты</h3>
+                <div id="credits-list" class="list"></div>
 
-					<div id="pending-credits-block" style="display:none; margin-top:24px">
-					<h3 class="subhead">Заявки на рассмотрении (сотрудник / админ)</h3>
-					<div id="pending-credits-list" class="list"></div>
-				</div>
-			</section>
+                <div id="pending-credits-block" style="display:none; margin-top:24px">
+                    <h3 class="subhead">Заявки на рассмотрении (сотрудник / админ)</h3>
+                    <div id="pending-credits-list" class="list"></div>
+                </div>
+            </section>
 
             <section id="transactions" class="panel">
                 <div class="panel-header">
@@ -303,7 +303,15 @@
                 <div class="panel-header">
                     <h2>Управление пользователями</h2>
                 </div>
+
+                <div style="display:flex;gap:10px;margin-bottom:14px;max-width:520px">
+                    <input type="text" id="user-search" placeholder="Поиск по имени, email или ID" oninput="searchUsersDebounced()">
+                    <button class="btn btn-small" onclick="loadUsers()">Сбросить</button>
+                </div>
                 <div id="users-list" class="list"></div>
+
+                <h3 class="subhead" style="margin-top:28px">Тикеты поддержки</h3>
+                <div id="admin-support-list" class="list"></div>
             </section>
         </main>
     </div>

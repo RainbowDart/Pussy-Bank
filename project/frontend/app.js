@@ -7,7 +7,7 @@ let pendingEmail = '';
 let pendingPassword = '';
 let confirmTimerId = null;
 
-const SECTION_META = {
+const SECTION_META = { 
     accounts:     { title: 'Счета',        sub: 'Остатки, реквизиты и открытие нового счёта' },
     cards:        { title: 'Карты',        sub: 'Выпуск, блокировка и управление картами' },
     transfers:    { title: 'Переводы',     sub: 'Переводы между счетами' },
@@ -291,7 +291,7 @@ function showDashboard() {
     const badge = document.getElementById('access-badge');
     if (badge) badge.textContent = currentUserRole.toUpperCase();
 
-    if (currentUserRole === 'Admin') {
+    if (currentUserRole === 'Admin' || currentUserRole === 'Employee') {
         const adminTab = document.getElementById('admin-tab');
         if (adminTab) adminTab.style.display = 'flex';
         loadUsers();
@@ -321,6 +321,7 @@ async function loadAllData() {
         renderStocks(stocks);
         renderPortfolio(portfolio);
         renderSupport(support);
+        renderAdminSupport(support);
 
         if (currentUserRole === 'Admin' || currentUserRole === 'Employee') {
             const block = document.getElementById('pending-credits-block');
@@ -518,13 +519,26 @@ function renderPendingCredits(pending) {
 function renderTransactions(transactions) {
     const list = document.getElementById('transactions-list');
     list.innerHTML = '';
+    if (!transactions || transactions.length === 0) {
+        list.innerHTML = `<div class="meta">Операций пока нет</div>`;
+        return;
+    }
+
+    let lastDate = '';
     transactions.forEach(t => {
+        const dt = new Date(t.date);
+        const dateKey = dt.toLocaleDateString();
+        if (dateKey !== lastDate) {
+            lastDate = dateKey;
+            list.innerHTML += `<div class="meta" style="margin-top:10px;font-weight:600;color:var(--text-muted)">${dateKey}</div>`;
+        }
+
         const msg = t.message ? `<div class="meta">Сообщение: ${t.message}</div>` : '';
         list.innerHTML += `
             <div class="item">
                 <div class="info">
                     <div class="title">${t.type}</div>
-                    <div class="meta">${new Date(t.date).toLocaleString()}</div>
+                    <div class="meta">${dt.toLocaleTimeString()}</div>
                     ${msg}
                 </div>
                 <div class="title">${t.amount} ₽</div>
@@ -575,6 +589,7 @@ function renderStocks(stocks) {
                     <div class="title">${s.price} ₽</div>
                     <div style="display:flex;gap:6px;margin-top:6px">
                         <button class="btn btn-small" onclick="openBuyStockForm(${s.id}, '${s.ticker}', ${s.price})">Купить</button>
+                        <button class="btn btn-small" onclick="openChart('${s.ticker}')">График</button>
                         ${delBtn}
                     </div>
                 </div>
@@ -633,15 +648,53 @@ function renderSupport(tickets) {
         const delBtn = currentUserRole === 'Admin'
             ? `<button class="btn btn-small btn-danger" onclick="deleteSupport(${t.id})">Удалить</button>`
             : '';
+        const reply = t.reply
+            ? `<div class="meta" style="color:var(--success);margin-top:6px">Ответ банка: ${t.reply}</div>`
+            : '';
         list.innerHTML += `
             <div class="item">
                 <div class="info">
                     <div class="title">${t.subject}</div>
                     <div class="meta">${t.message}</div>
+                    ${reply}
                 </div>
                 <div style="text-align:right">
                     <div class="meta">${t.status}</div>
                     ${delBtn}
+                </div>
+            </div>
+        `;
+    });
+}
+
+function renderAdminSupport(tickets) {
+    const list = document.getElementById('admin-support-list');
+    if (!list) return;
+    if (currentUserRole !== 'Admin' && currentUserRole !== 'Employee') {
+        list.innerHTML = '';
+        return;
+    }
+    list.innerHTML = '';
+    if (!tickets || tickets.length === 0) {
+        list.innerHTML = `<div class="meta">Тикетов нет</div>`;
+        return;
+    }
+    tickets.forEach(t => {
+        const replyBlock = t.reply
+            ? `<div class="meta" style="color:var(--success)">Ответ: ${t.reply}</div>`
+            : `<div style="display:flex;gap:6px;margin-top:8px">
+                 <input type="text" id="reply-${t.id}" placeholder="Ответ пользователю" style="flex:1">
+                 <button class="btn btn-small" onclick="replyTicket(${t.id})">Ответить</button>
+               </div>`;
+        list.innerHTML += `
+            <div class="item">
+                <div class="info" style="flex:1">
+                    <div class="title">#${t.id} — ${t.subject} (пользователь #${t.userId})</div>
+                    <div class="meta">${t.message}</div>
+                    ${replyBlock}
+                </div>
+                <div style="text-align:right">
+                    <div class="meta">${t.status}</div>
                 </div>
             </div>
         `;
@@ -659,11 +712,14 @@ function renderUsers(users) {
                     <div class="title">${u.fullName} (ID: ${u.id})</div>
                     <div class="meta">${u.email} • ${u.role}</div>
                 </div>
-                <select onchange="changeRole(${u.id}, this.value)" style="width:auto">
-                    <option value="User" ${u.role === 'User' ? 'selected' : ''}>User</option>
-                    <option value="Employee" ${u.role === 'Employee' ? 'selected' : ''}>Employee</option>
-                    <option value="Admin" ${u.role === 'Admin' ? 'selected' : ''}>Admin</option>
-                </select>
+                <div style="display:flex;gap:8px;align-items:center">
+                    <select onchange="changeRole(${u.id}, this.value)" style="width:auto">
+                        <option value="User" ${u.role === 'User' ? 'selected' : ''}>User</option>
+                        <option value="Employee" ${u.role === 'Employee' ? 'selected' : ''}>Employee</option>
+                        <option value="Admin" ${u.role === 'Admin' ? 'selected' : ''}>Admin</option>
+                    </select>
+                    <button class="btn btn-small btn-danger" onclick="deleteUser(${u.id})">Удалить</button>
+                </div>
             </div>
         `;
     });
@@ -1019,6 +1075,43 @@ async function deletePortfolioItem(id) {
     catch (e) { alert('Ошибка: ' + e.message); }
 }
 
+function openChart(ticker) {
+    openModal('График ' + ticker, `
+        <canvas id="stock-chart" width="360" height="200" style="width:100%;background:var(--item-bg);border:1px solid var(--border);border-radius:4px"></canvas>
+        <p class="form-hint">Последние 24 часа</p>
+    `);
+    apiCall(`/Stocks/chart/${ticker}`).then(data => {
+        drawChart(data.c || []);
+    }).catch(e => {
+        alert('Ошибка загрузки графика: ' + e.message);
+    });
+}
+
+function drawChart(points) {
+    const canvas = document.getElementById('stock-chart');
+    if (!canvas || !points || points.length === 0) return;
+    const ctx = canvas.getContext('2d');
+    const w = canvas.width, h = canvas.height;
+    ctx.clearRect(0, 0, w, h);
+
+    const min = Math.min(...points);
+    const max = Math.max(...points);
+    const range = (max - min) || 1;
+    const pad = 20;
+
+    ctx.beginPath();
+    ctx.strokeStyle = '#2563eb';
+    ctx.lineWidth = 2;
+
+    points.forEach((p, i) => {
+        const x = pad + (i / (points.length - 1)) * (w - pad * 2);
+        const y = h - pad - ((p - min) / range) * (h - pad * 2);
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+}
+
 async function sendSupport() {
     const subject = document.getElementById('support-subject').value;
     const message = document.getElementById('support-message').value;
@@ -1037,7 +1130,31 @@ async function deleteSupport(id) {
     catch (e) { alert('Ошибка: ' + e.message); }
 }
 
+async function replyTicket(id) {
+    const input = document.getElementById('reply-' + id);
+    const text = input.value.trim();
+    if (!text) { alert('Введите ответ'); return; }
+    try {
+        await apiCall(`/Support/${id}/reply`, 'PATCH', { reply: text });
+        loadAllData();
+    } catch (e) { alert('Ошибка: ' + e.message); }
+}
+
+let searchUsersTimer = null;
+function searchUsersDebounced() {
+    clearTimeout(searchUsersTimer);
+    searchUsersTimer = setTimeout(async () => {
+        const q = document.getElementById('user-search').value.trim();
+        const users = q
+            ? await apiCall('/Users/search?query=' + encodeURIComponent(q))
+            : await apiCall('/Users');
+        renderUsers(users);
+    }, 300);
+}
+
 async function loadUsers() {
+    const searchInput = document.getElementById('user-search');
+    if (searchInput) searchInput.value = '';
     const users = await apiCall('/Users');
     renderUsers(users);
 }
@@ -1047,7 +1164,15 @@ async function changeRole(userId, role) {
     loadUsers();
 }
 
-// === СТАРТ === 
+async function deleteUser(id) {
+    if (!confirm('Удалить пользователя #' + id + ' из базы данных?')) return;
+    try {
+        await apiCall(`/Users/${id}`, 'DELETE');
+        loadUsers();
+    } catch (e) { alert('Ошибка: ' + e.message); }
+}
+
+// === СТАРТ ===
 applySavedTheme();
 
 if (token && currentUser) {

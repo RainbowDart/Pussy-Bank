@@ -7,16 +7,16 @@ let pendingEmail = '';
 let pendingPassword = '';
 let confirmTimerId = null;
 
-const SECTION_META = { 
-    accounts:     { title: 'Счета',        sub: 'Остатки, реквизиты и открытие нового счёта' },
-    cards:        { title: 'Карты',        sub: 'Выпуск, блокировка и управление картами' },
-    transfers:    { title: 'Переводы',     sub: 'Переводы между счетами' },
-    credits:      { title: 'Кредиты',      sub: 'Оформление и обслуживание кредитов' },
-    transactions: { title: 'История',      sub: 'Все операции по счетам' },
-    cashbacks:    { title: 'Кешбек',       sub: 'Категории и начисленный кешбек' },
-    stocks:       { title: 'Акции',        sub: 'Котировки и инвестиционный портфель' },
-    support:      { title: 'Поддержка',    sub: 'Обращения в банк' },
-    admin:        { title: 'Админ',        sub: 'Управление пользователями и ролями' }
+const SECTION_META = {
+    accounts: { title: 'Счета', sub: 'Остатки, реквизиты и открытие нового счёта' },
+    cards: { title: 'Карты', sub: 'Выпуск, блокировка и управление картами' },
+    transfers: { title: 'Переводы', sub: 'Переводы между счетами' },
+    credits: { title: 'Кредиты', sub: 'Оформление и обслуживание кредитов' },
+    transactions: { title: 'История', sub: 'Все операции по счетам' },
+    cashbacks: { title: 'Кешбек', sub: 'Категории и начисленный кешбек' },
+    stocks: { title: 'Акции', sub: 'Котировки и инвестиционный портфель' },
+    support: { title: 'Поддержка', sub: 'Обращения в банк' },
+    admin: { title: 'Админ', sub: 'Управление пользователями и ролями' }
 };
 
 // === ТЕМЫ ===
@@ -291,10 +291,13 @@ function showDashboard() {
     const badge = document.getElementById('access-badge');
     if (badge) badge.textContent = currentUserRole.toUpperCase();
 
-    if (currentUserRole === 'Admin' || currentUserRole === 'Employee') {
-        const adminTab = document.getElementById('admin-tab');
+    const adminTab = document.getElementById('admin-tab');
+
+    if (currentUserRole === 'Admin') {
         if (adminTab) adminTab.style.display = 'flex';
         loadUsers();
+    } else {
+        if (adminTab) adminTab.style.display = 'none';
     }
 
     loadAllData();
@@ -323,7 +326,7 @@ async function loadAllData() {
         renderSupport(support);
         renderAdminSupport(support);
 
-        if (currentUserRole === 'Admin' || currentUserRole === 'Employee') {
+        if (currentUserRole === 'Admin') {
             const block = document.getElementById('pending-credits-block');
             if (block) block.style.display = 'block';
             const pending = await apiCall('/Credits/pending');
@@ -461,8 +464,8 @@ function renderCredits(credits) {
             : '';
         const statusColor = c.status === 'Active' ? 'var(--success)'
             : c.status === 'Pending' ? 'var(--primary)'
-            : c.status === 'Rejected' ? 'var(--danger)'
-            : 'var(--text-muted)';
+                : c.status === 'Rejected' ? 'var(--danger)'
+                    : 'var(--text-muted)';
 
         const details = c.status === 'Pending'
             ? `<div class="meta">Запрошено: ${c.requestedAmount} ₽ • ${c.requestedRate}% • ${c.requestedTermMonths} мес.</div>`
@@ -670,7 +673,7 @@ function renderSupport(tickets) {
 function renderAdminSupport(tickets) {
     const list = document.getElementById('admin-support-list');
     if (!list) return;
-    if (currentUserRole !== 'Admin' && currentUserRole !== 'Employee') {
+    if (currentUserRole !== 'Admin') {
         list.innerHTML = '';
         return;
     }

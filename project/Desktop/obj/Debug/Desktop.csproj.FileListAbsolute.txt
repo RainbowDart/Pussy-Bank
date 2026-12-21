@@ -74,3 +74,8 @@ C:\Users\Никита\source\repos\Pussy-Bank\project\Desktop\obj\Debug\Views\Ad
 C:\Users\Никита\source\repos\Pussy-Bank\project\Desktop\obj\Debug\Views\CardsPage.g.cs
 C:\Users\Никита\source\repos\Pussy-Bank\project\Desktop\obj\Debug\Views\AdminPage.baml
 C:\Users\Никита\source\repos\Pussy-Bank\project\Desktop\obj\Debug\Views\CardsPage.baml
+C:\Users\student\Source\Repos\Pussy-Bank\project\Desktop\obj\Debug\Desktop.exe.config
+C:\Users\student\Source\Repos\Pussy-Bank\project\Desktop\obj\Debug\Views\AdminPage.g.cs
+C:\Users\student\Source\Repos\Pussy-Bank\project\Desktop\obj\Debug\Views\CardsPage.g.cs
+C:\Users\student\Source\Repos\Pussy-Bank\project\Desktop\obj\Debug\Views\AdminPage.baml
+C:\Users\student\Source\Repos\Pussy-Bank\project\Desktop\obj\Debug\Views\CardsPage.baml

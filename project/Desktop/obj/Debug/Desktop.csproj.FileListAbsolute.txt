@@ -79,3 +79,5 @@ C:\Users\student\Source\Repos\Pussy-Bank\project\Desktop\obj\Debug\Views\AdminPa
 C:\Users\student\Source\Repos\Pussy-Bank\project\Desktop\obj\Debug\Views\CardsPage.g.cs
 C:\Users\student\Source\Repos\Pussy-Bank\project\Desktop\obj\Debug\Views\AdminPage.baml
 C:\Users\student\Source\Repos\Pussy-Bank\project\Desktop\obj\Debug\Views\CardsPage.baml
+C:\Users\student\source\repos\Pussy-Bank\project\Desktop\obj\Debug\Views\CashbacksPage.g.cs
+C:\Users\student\source\repos\Pussy-Bank\project\Desktop\obj\Debug\Views\CashbacksPage.baml

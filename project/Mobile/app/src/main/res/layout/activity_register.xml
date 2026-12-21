@@ -14,11 +14,19 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="48dp"
+            android:layout_marginTop="40dp"
             android:text="Регистрация"
             android:textColor="@color/ink"
             android:textSize="28sp"
             android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="Создайте учётную запись P-BANK"
+            android:textColor="@color/muted"
+            android:textSize="14sp" />
 
         <EditText
             android:id="@+id/etFullName"
@@ -26,8 +34,11 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="32dp"
             android:hint="ФИО"
-            android:inputType="textPersonName|textCapWords"
-            android:minHeight="48dp" />
+            android:inputType="textCapWords"
+            android:maxLength="120"
+            android:minHeight="48dp"
+            android:textColor="@color/ink"
+            android:textColorHint="@color/muted" />
 
         <EditText
             android:id="@+id/etEmail"
@@ -36,7 +47,9 @@
             android:layout_marginTop="12dp"
             android:hint="Email"
             android:inputType="textEmailAddress"
-            android:minHeight="48dp" />
+            android:minHeight="48dp"
+            android:textColor="@color/ink"
+            android:textColorHint="@color/muted" />
 
         <EditText
             android:id="@+id/etPassword"
@@ -45,14 +58,17 @@
             android:layout_marginTop="12dp"
             android:hint="Пароль"
             android:inputType="textPassword"
-            android:minHeight="48dp" />
+            android:minHeight="48dp"
+            android:textColor="@color/ink"
+            android:textColorHint="@color/muted" />
 
         <Button
             android:id="@+id/btnRegister"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="24dp"
-            android:text="Зарегистрироваться" />
+            android:text="Зарегистрироваться"
+            android:textAllCaps="false" />
 
         <TextView
             android:id="@+id/tvError"
@@ -62,13 +78,41 @@
             android:textColor="@color/danger"
             android:visibility="gone" />
 
-        <TextView
-            android:id="@+id/tvGoLogin"
-            android:layout_width="wrap_content"
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
-            android:padding="8dp"
-            android:text="Уже есть аккаунт? Войти"
-            android:textColor="?attr/colorPrimary" />
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/tvHaveAccount"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:text="Уже есть аккаунт?"
+                android:textColor="@color/muted"
+                android:textSize="14sp" />
+
+            <Button
+                android:id="@+id/tvGoLogin"
+                style="@style/Widget.MaterialComponents.Button.TextButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:maxLines="1"
+                android:minWidth="0dp"
+                android:minHeight="44dp"
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp"
+                android:text="Войти"
+                android:textAllCaps="false"
+                android:textColor="@color/primary"
+                android:textSize="14sp" />
+        </LinearLayout>
     </LinearLayout>
 </ScrollView>

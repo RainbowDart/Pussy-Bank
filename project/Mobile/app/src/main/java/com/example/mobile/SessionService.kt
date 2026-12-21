@@ -30,6 +30,7 @@ object SessionService {
 
     val isAdmin: Boolean get() = role == "Admin"
     val isEmployee: Boolean get() = role == "Employee"
+    val isEmployeeOrAdmin: Boolean get() = role == "Employee" || role == "Admin"
     val canDelete: Boolean get() = isAdmin
 
     var darkTheme: Boolean

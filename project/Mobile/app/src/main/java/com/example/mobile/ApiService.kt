@@ -27,7 +27,6 @@ fun <T> ApiResult<T>.orThrow(): T = when (this) {
 
 object ApiService {
 
-    // Эмулятор: 10.0.2.2 = localhost ПК. Реальное устройство: IP ПК, напр. http://192.168.1.50:5088/api/
     private const val BASE_URL = "http://10.0.2.2:5088/api/"
 
     private val JSON = "application/json; charset=utf-8".toMediaType()
@@ -47,6 +46,7 @@ object ApiService {
                 when (method) {
                     "GET" -> b.get()
                     "POST" -> b.post(rb ?: empty)
+                    "PUT" -> b.put(rb ?: empty)
                     "PATCH" -> b.patch(rb ?: empty)
                     "DELETE" -> if (rb != null) b.delete(rb) else b.delete()
                 }
@@ -80,6 +80,12 @@ object ApiService {
             is ApiResult.Error -> r
         }
 
+    suspend inline fun <reified T> put(path: String, body: Any? = null): ApiResult<T> =
+        when (val r = request("PUT", path, body)) {
+            is ApiResult.Success -> parseJson(r.data, object : TypeToken<T>() {}.type)
+            is ApiResult.Error -> r
+        }
+
     suspend inline fun <reified T> patch(path: String, body: Any? = null): ApiResult<T> =
         when (val r = request("PATCH", path, body)) {
             is ApiResult.Success -> parseJson(r.data, object : TypeToken<T>() {}.type)
@@ -88,6 +94,7 @@ object ApiService {
 
     suspend fun delete(path: String): ApiResult<Unit> = unit(request("DELETE", path))
     suspend fun postEmpty(path: String, body: Any? = null): ApiResult<Unit> = unit(request("POST", path, body))
+    suspend fun putEmpty(path: String, body: Any? = null): ApiResult<Unit> = unit(request("PUT", path, body))
 
     fun unit(r: ApiResult<String>): ApiResult<Unit> = when (r) {
         is ApiResult.Success -> ApiResult.Success(Unit)

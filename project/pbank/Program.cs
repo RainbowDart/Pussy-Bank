@@ -12,10 +12,9 @@ var connectionString = builder.Configuration.GetConnectionString("DefaultConnect
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlite(connectionString));
 
-builder.Services.AddHttpClient();
 builder.Services.AddScoped<TokenService>();
-builder.Services.AddScoped<EmailService>();
 builder.Services.AddSingleton<EmailService>();
+builder.Services.AddHttpClient();
 
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
@@ -38,9 +37,7 @@ builder.Services.AddCors(options =>
     options.AddPolicy("AllowAll", p => p.AllowAnyOrigin().AllowAnyMethod().AllowAnyHeader());
 });
 
-
 builder.Services.AddControllers();
-
 
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(options =>
@@ -79,12 +76,17 @@ using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
 
-    if (!db.CashbackCategories.Any())
+    var baseCats = db.CashbackCategories.Where(c => c.WeekKey == null).ToList();
+    if (baseCats.Count == 0)
     {
         db.CashbackCategories.AddRange(
             new CashbackCategory { Name = "Супермаркеты", Percent = 5 },
             new CashbackCategory { Name = "Фастфуд", Percent = 3 },
-            new CashbackCategory { Name = "Всё", Percent = 1 }
+            new CashbackCategory { Name = "Всё", Percent = 1 },
+            new CashbackCategory { Name = "Транспорт", Percent = 4 },
+            new CashbackCategory { Name = "Аптеки", Percent = 3 },
+            new CashbackCategory { Name = "Одежда", Percent = 2 },
+            new CashbackCategory { Name = "Развлечения", Percent = 2 }
         );
     }
 

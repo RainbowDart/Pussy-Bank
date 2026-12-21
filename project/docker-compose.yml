@@ -20,7 +20,7 @@ services:
       - Smtp__Port=${SMTP_PORT}
       - Smtp__Email=${SMTP_EMAIL}
       - Smtp__Password=${SMTP_PASSWORD}
-      - Finnhub__ApiKey=${FINNHUB_API_KEY}
+      - TwelveData__ApiKey=${TWELVEDATA_API_KEY}
     restart: unless-stopped
 
   pbank-web:

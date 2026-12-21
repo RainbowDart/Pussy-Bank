@@ -74,20 +74,8 @@
       "DocumentGroups": [
         {
           "DockedWidth": 200,
-          "SelectedChildIndex": 11,
+          "SelectedChildIndex": 10,
           "Children": [
-            {
-              "$type": "Document",
-              "DocumentIndex": 1,
-              "Title": "AccountsPage.xaml",
-              "DocumentMoniker": "C:\\Users\\student\\source\\repos\\Pussy-Bank\\project\\Desktop\\Views\\AccountsPage.xaml",
-              "RelativeDocumentMoniker": "Views\\AccountsPage.xaml",
-              "ToolTip": "C:\\Users\\student\\source\\repos\\Pussy-Bank\\project\\Desktop\\Views\\AccountsPage.xaml",
-              "RelativeToolTip": "Views\\AccountsPage.xaml",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003549|",
-              "WhenOpened": "2026-12-18T08:13:16.669Z"
-            },
             {
               "$type": "Document",
               "DocumentIndex": 3,
@@ -220,6 +208,18 @@
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
               "WhenOpened": "2026-12-16T12:08:49.319Z",
               "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "AccountsPage.xaml",
+              "DocumentMoniker": "C:\\Users\\student\\source\\repos\\Pussy-Bank\\project\\Desktop\\Views\\AccountsPage.xaml",
+              "RelativeDocumentMoniker": "Views\\AccountsPage.xaml",
+              "ToolTip": "C:\\Users\\student\\source\\repos\\Pussy-Bank\\project\\Desktop\\Views\\AccountsPage.xaml",
+              "RelativeToolTip": "Views\\AccountsPage.xaml",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003549|",
+              "WhenOpened": "2026-12-18T08:13:16.669Z"
             },
             {
               "$type": "Document",

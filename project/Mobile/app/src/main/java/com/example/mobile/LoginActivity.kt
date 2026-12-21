@@ -58,7 +58,7 @@ class LoginActivity : AppCompatActivity() {
             }
         }
 
-        findViewById<TextView>(R.id.tvGoRegister).setOnClickListener {
+        findViewById<View>(R.id.tvGoRegister).setOnClickListener {
             startActivity(Intent(this, RegisterActivity::class.java))
         }
     }

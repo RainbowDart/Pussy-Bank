@@ -2,6 +2,8 @@ package com.example.mobile
 
 import android.content.Intent
 import android.os.Bundle
+import android.text.InputFilter
+import android.text.InputType
 import android.view.View
 import android.widget.Button
 import android.widget.EditText
@@ -22,6 +24,9 @@ class RegisterActivity : AppCompatActivity() {
         val etPassword = findViewById<EditText>(R.id.etPassword)
         val btnRegister = findViewById<Button>(R.id.btnRegister)
         val tvError = findViewById<TextView>(R.id.tvError)
+
+        etFullName.inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_WORDS
+        etFullName.filters = arrayOf<InputFilter>(InputFilter.LengthFilter(120))
 
         btnRegister.setOnClickListener {
             val fullName = etFullName.text.toString().trim()
@@ -55,6 +60,6 @@ class RegisterActivity : AppCompatActivity() {
             }
         }
 
-        findViewById<TextView>(R.id.tvGoLogin).setOnClickListener { finish() }
+        findViewById<View>(R.id.tvGoLogin).setOnClickListener { finish() }
     }
 }

@@ -59,6 +59,20 @@ namespace PBank.Controllers
         [HttpPost]
         public async Task<ActionResult<User>> CreateUser(User user)
         {
+            if (string.IsNullOrWhiteSpace(user.Email) || string.IsNullOrWhiteSpace(user.PasswordHash))
+                return BadRequest("Email и пароль обязательны");
+
+            if (await _context.Users.AnyAsync(u => u.Email == user.Email))
+                return BadRequest("Пользователь с таким email уже существует");
+
+            user.PasswordHash = BCrypt.Net.BCrypt.HashPassword(user.PasswordHash);
+            user.IsEmailConfirmed = true;
+            user.EmailCode = null;
+            user.EmailCodeExpiresAt = null;
+
+            if (string.IsNullOrWhiteSpace(user.Role))
+                user.Role = "User";
+
             _context.Users.Add(user);
             await _context.SaveChangesAsync();
             return CreatedAtAction(nameof(GetUser), new { id = user.Id }, user);
@@ -73,9 +87,13 @@ namespace PBank.Controllers
             if (role != "Admin" && userId != id)
                 return Forbid();
 
-            if (id != user.Id) return BadRequest();
+            var existing = await _context.Users.FindAsync(id);
+            if (existing == null) return NotFound();
 
-            _context.Entry(user).State = EntityState.Modified;
+            existing.FullName = user.FullName ?? existing.FullName;
+            if (!string.IsNullOrWhiteSpace(user.Email))
+                existing.Email = user.Email;
+
             await _context.SaveChangesAsync();
             return NoContent();
         }

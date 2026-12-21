@@ -31,7 +31,6 @@ namespace PBank.Controllers
             return await _context.Credits.Where(c => c.UserId == userId).ToListAsync();
         }
 
-        // GET: api/Credits/pending — заявки для сотрудника/админа
         [Authorize(Roles = "Admin,Employee")]
         [HttpGet("pending")]
         public async Task<ActionResult<IEnumerable<Credit>>> GetPending()
@@ -42,7 +41,6 @@ namespace PBank.Controllers
                 .ToListAsync();
         }
 
-        // POST: api/Credits — подать заявку (статус Pending)
         [HttpPost]
         public async Task<ActionResult<Credit>> TakeCredit(CreditDto dto)
         {
@@ -72,7 +70,6 @@ namespace PBank.Controllers
             return CreatedAtAction(nameof(GetCredits), new { id = credit.Id }, credit);
         }
 
-        // PATCH: api/Credits/{id}/approve — одобрить заявку
         [Authorize(Roles = "Admin,Employee")]
         [HttpPatch("{id}/approve")]
         public async Task<IActionResult> Approve(int id, [FromBody] ApproveCreditDto dto)
@@ -110,7 +107,6 @@ namespace PBank.Controllers
             credit.ApprovedByUserId = int.Parse(User.FindFirst(ClaimTypes.NameIdentifier)?.Value);
             credit.ApprovedAt = DateTime.UtcNow;
 
-            // Зачисляем сумму на первый счёт пользователя (желательно RUB, иначе любой)
             var account = await _context.Accounts
                 .Where(a => a.UserId == credit.UserId)
                 .OrderByDescending(a => a.Currency == "RUB")
@@ -120,13 +116,21 @@ namespace PBank.Controllers
             if (account != null)
             {
                 account.Balance += dto.Amount;
+
+                _context.Transactions.Add(new Transaction
+                {
+                    FromAccountId = account.Id,
+                    ToAccountId = account.Id,
+                    Amount = dto.Amount,
+                    Date = DateTime.UtcNow,
+                    Type = $"Кредит #{credit.Id} зачислен"
+                });
             }
 
             await _context.SaveChangesAsync();
             return Ok(credit);
         }
 
-        // PATCH: api/Credits/{id}/reject — отклонить заявку
         [Authorize(Roles = "Admin,Employee")]
         [HttpPatch("{id}/reject")]
         public async Task<IActionResult> Reject(int id, [FromBody] RejectCreditDto dto)
@@ -144,7 +148,6 @@ namespace PBank.Controllers
             return Ok(credit);
         }
 
-        // POST: api/Credits/{id}/repay — погашение (partial / interest / full)
         [HttpPost("{id}/repay")]
         public async Task<IActionResult> Repay(int id, [FromBody] RepayCreditDto dto)
         {
@@ -172,7 +175,6 @@ namespace PBank.Controllers
             }
             else if (dto.Mode == "interest")
             {
-                // Проценты за текущий месяц (упрощённо: ставка/12 * остаток)
                 payAmount = Math.Round(credit.RemainingDebt * (credit.InterestRate / 100 / 12), 2);
             }
             else
@@ -210,7 +212,6 @@ namespace PBank.Controllers
             });
         }
 
-        // DELETE: api/Credits/5 — только админ
         [Authorize(Roles = "Admin")]
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteCredit(int id)
@@ -247,6 +248,6 @@ namespace PBank.Controllers
     {
         public int AccountId { get; set; }
         public decimal Amount { get; set; }
-        public string Mode { get; set; } = "partial"; // partial | interest | full
+        public string Mode { get; set; } = "partial";
     }
 }

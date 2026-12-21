@@ -26,7 +26,6 @@ namespace PBank.Controllers
 
         private string? FinnhubKey => _config["Finnhub:ApiKey"];
 
-        // GET: api/Stocks — реальные котировки (или имитация, если ключа нет)
         [HttpGet]
         public async Task<ActionResult<IEnumerable<Stock>>> GetStocks()
         {
@@ -35,8 +34,12 @@ namespace PBank.Controllers
 
             if (!string.IsNullOrWhiteSpace(key))
             {
+                var now = DateTime.UtcNow;
                 foreach (var s in stocks)
                 {
+                    if (s.UpdatedAt > now.AddMinutes(-5))
+                        continue;
+
                     try
                     {
                         var url = $"https://finnhub.io/api/v1/quote?symbol={s.Ticker}&token={key}";
@@ -52,8 +55,10 @@ namespace PBank.Controllers
                     }
                     catch
                     {
-                        // fallback ниже
+                        // fallback
                     }
+
+                    await Task.Delay(150);
                 }
             }
             else
@@ -71,7 +76,6 @@ namespace PBank.Controllers
             return stocks;
         }
 
-        // GET: api/Stocks/chart/{ticker} — свечи/точки для графика
         [HttpGet("chart/{ticker}")]
         public async Task<IActionResult> GetChart(string ticker)
         {
@@ -93,7 +97,6 @@ namespace PBank.Controllers
                     {
                         return Content(json, "application/json");
                     }
-                    // no_data / ошибка — идём в fallback
                 }
                 catch
                 {
@@ -114,7 +117,6 @@ namespace PBank.Controllers
             var closes = new List<decimal>();
             var now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
 
-            // Плавная синусоида вокруг текущей цены + небольшой шум, шаг 1 час
             double phase = rnd.NextDouble() * Math.PI * 2;
             for (int i = 23; i >= 0; i--)
             {

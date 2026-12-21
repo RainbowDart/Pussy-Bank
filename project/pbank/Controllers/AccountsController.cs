@@ -32,13 +32,28 @@ namespace PBank.Controllers
             return await _context.Accounts.Where(a => a.UserId == userId).ToListAsync();
         }
 
-        // POST: api/Accounts — любой авторизованный
+        // POST: api/Accounts — любой авторизованный; баланс 0 (или как у админа)
         [HttpPost]
         public async Task<ActionResult<Account>> CreateAccount(Account account)
         {
             var userId = int.Parse(User.FindFirst(ClaimTypes.NameIdentifier)?.Value);
+            var role = User.FindFirst(ClaimTypes.Role)?.Value;
+
+            var allowedCurrencies = new[] { "RUB", "USD", "EUR" };
+            if (!allowedCurrencies.Contains(account.Currency))
+                return BadRequest("Недопустимая валюта");
+
+            var allowedTypes = new[] { "Debit", "Credit", "Broker" };
+            if (!allowedTypes.Contains(account.Type))
+                return BadRequest("Недопустимый тип счёта");
+
             account.UserId = userId;
-            account.AccountNumber = GenerateAccountNumber();
+            account.AccountNumber = GenerateUniqueAccountNumber();
+
+            if (role != "Admin")
+                account.Balance = 0;
+            if (account.Balance < 0)
+                return BadRequest("Баланс не может быть отрицательным");
 
             _context.Accounts.Add(account);
             await _context.SaveChangesAsync();
@@ -59,10 +74,16 @@ namespace PBank.Controllers
             return NoContent();
         }
 
-        private string GenerateAccountNumber()
+        private string GenerateUniqueAccountNumber()
         {
             Random rnd = new Random();
-            return "40817" + rnd.Next(10000000, 99999999).ToString() + rnd.Next(10000000, 99999999).ToString();
+            for (int attempt = 0; attempt < 20; attempt++)
+            {
+                string num = "40817" + rnd.Next(10000000, 99999999).ToString() + rnd.Next(10000000, 99999999).ToString();
+                if (!_context.Accounts.Any(a => a.AccountNumber == num))
+                    return num;
+            }
+            return "40817" + DateTime.UtcNow.Ticks.ToString().PadLeft(16, '0').Substring(0, 16);
         }
     }
 }

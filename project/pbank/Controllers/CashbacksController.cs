@@ -28,7 +28,6 @@ namespace PBank.Controllers
             return $"{now.Year}-W{week:D2}";
         }
 
-        // Гарантирует, что для текущей недели есть пул из 5 категорий
         private async Task<List<CashbackCategory>> EnsureWeekPool()
         {
             string weekKey = CurrentWeekKey();
@@ -38,7 +37,6 @@ namespace PBank.Controllers
 
             if (pool.Count == 0)
             {
-                // Берём все базовые категории (WeekKey == null) и выбираем 5 случайных
                 var baseCats = await _context.CashbackCategories
                     .Where(c => c.WeekKey == null)
                     .ToListAsync();
@@ -57,7 +55,6 @@ namespace PBank.Controllers
             return pool;
         }
 
-        // GET: api/Cashbacks/categories — справочник (базовые категории)
         [HttpGet("categories")]
         public async Task<ActionResult<IEnumerable<CashbackCategory>>> GetCategories()
         {
@@ -66,7 +63,6 @@ namespace PBank.Controllers
                 .ToListAsync();
         }
 
-        // GET: api/Cashbacks/pool — пул текущей недели + выбранные пользователем
         [HttpGet("pool")]
         public async Task<ActionResult> GetPool()
         {
@@ -93,7 +89,6 @@ namespace PBank.Controllers
             });
         }
 
-        // POST: api/Cashbacks/select — выбрать 1–2 категории из пула
         [HttpPost("select")]
         public async Task<ActionResult> Select([FromBody] SelectCashbackDto dto)
         {
@@ -111,20 +106,21 @@ namespace PBank.Controllers
             if (dto.CategoryIds.Any(id => !poolIds.Contains(id)))
                 return BadRequest("Можно выбрать только категории из пула текущей недели");
 
-            // Удаляем старые выборы на эту неделю
             var old = await _context.Cashbacks
                 .Where(c => c.UserId == userId && c.WeekKey == weekKey)
                 .ToListAsync();
+
+            var oldBalances = old.ToDictionary(c => c.CategoryId, c => c.Balance);
+
             _context.Cashbacks.RemoveRange(old);
 
-            // Добавляем новые
             foreach (var cid in dto.CategoryIds.Distinct())
             {
                 _context.Cashbacks.Add(new Cashback
                 {
                     UserId = userId,
                     CategoryId = cid,
-                    Balance = 0,
+                    Balance = oldBalances.TryGetValue(cid, out var bal) ? bal : 0,
                     WeekKey = weekKey,
                     LastUpdated = DateTime.UtcNow
                 });
@@ -134,7 +130,6 @@ namespace PBank.Controllers
             return Ok(new { message = "Категории кэшбека обновлены", weekKey });
         }
 
-        // GET: api/Cashbacks — выбранные категории на текущую неделю (+ история)
         [HttpGet]
         public async Task<ActionResult<IEnumerable<Cashback>>> GetCashbacks()
         {
@@ -149,7 +144,6 @@ namespace PBank.Controllers
                 .ToListAsync();
         }
 
-        // POST: api/Cashbacks — совместимость со старым фронтом (выбор одной категории)
         [HttpPost]
         public async Task<ActionResult<Cashback>> CreateCashback(CashbackDto dto)
         {

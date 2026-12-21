@@ -1,6 +1,9 @@
 package com.example.mobile
 
+import android.content.Intent
 import android.os.Bundle
+import android.text.InputFilter
+import android.text.InputType
 import android.view.View
 import android.widget.Button
 import android.widget.EditText
@@ -22,6 +25,9 @@ class RegisterActivity : AppCompatActivity() {
         val btnRegister = findViewById<Button>(R.id.btnRegister)
         val tvError = findViewById<TextView>(R.id.tvError)
 
+        etFullName.inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_WORDS
+        etFullName.filters = arrayOf<InputFilter>(InputFilter.LengthFilter(120))
+
         btnRegister.setOnClickListener {
             val fullName = etFullName.text.toString().trim()
             val email = etEmail.text.toString().trim()
@@ -33,11 +39,16 @@ class RegisterActivity : AppCompatActivity() {
             }
             btnRegister.isEnabled = false
             tvError.visibility = View.GONE
+
             lifecycleScope.launch {
                 val dto = RegisterDto(email, password, fullName)
                 when (val res = ApiService.post<User>("auth/register", dto)) {
                     is ApiResult.Success -> {
-                        DisplayConverters.toast(this@RegisterActivity, "Регистрация успешна. Теперь войдите.")
+                        DisplayConverters.toast(this@RegisterActivity, "Код подтверждения отправлен на $email")
+                        startActivity(
+                            Intent(this@RegisterActivity, ConfirmActivity::class.java)
+                                .putExtra(ConfirmActivity.EXTRA_EMAIL, email)
+                        )
                         finish()
                     }
                     is ApiResult.Error -> {
@@ -49,6 +60,6 @@ class RegisterActivity : AppCompatActivity() {
             }
         }
 
-        findViewById<TextView>(R.id.tvGoLogin).setOnClickListener { finish() }
+        findViewById<View>(R.id.tvGoLogin).setOnClickListener { finish() }
     }
 }

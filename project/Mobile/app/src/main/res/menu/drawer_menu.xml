@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <menu xmlns:android="http://schemas.android.com/apk/res/android">
     <group android:checkableBehavior="single">
-        <item android:id="@+id/nav_accounts" android:title="1. Счета" />
-        <item android:id="@+id/nav_cards" android:title="2. Карты" />
-        <item android:id="@+id/nav_transfers" android:title="3. Переводы" />
-        <item android:id="@+id/nav_credits" android:title="4. Кредиты" />
-        <item android:id="@+id/nav_transactions" android:title="5. История операций" />
-        <item android:id="@+id/nav_cashbacks" android:title="6. Кэшбек" />
-        <item android:id="@+id/nav_stocks" android:title="7. Акции" />
-        <item android:id="@+id/nav_support" android:title="8. Поддержка" />
-        <item android:id="@+id/nav_admin" android:title="9. Админ-панель" android:visible="false" />
+        <item android:id="@+id/nav_accounts" android:title="01. Счета" />
+        <item android:id="@+id/nav_cards" android:title="02. Карты" />
+        <item android:id="@+id/nav_transfers" android:title="03. Переводы" />
+        <item android:id="@+id/nav_credits" android:title="04. Кредиты" />
+        <item android:id="@+id/nav_transactions" android:title="05. История операций" />
+        <item android:id="@+id/nav_cashbacks" android:title="06. Кэшбек" />
+        <item android:id="@+id/nav_stocks" android:title="07. Акции" />
+        <item android:id="@+id/nav_support" android:title="08. Поддержка" />
+        <item android:id="@+id/nav_admin" android:title="09. Админ-панель" android:visible="false" />
     </group>
 </menu>

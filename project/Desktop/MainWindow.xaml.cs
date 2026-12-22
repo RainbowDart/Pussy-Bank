@@ -96,6 +96,7 @@ namespace Desktop
             {
                 new NavEntry("01", "Счета", "Остатки, реквизиты и открытие нового счёта", () => new AccountsPage()),
                 new NavEntry("02", "Карты", "Выпуск, блокировка и обслуживание карт", () => new CardsPage()),
+                new NavEntry("03", "Переводы", "Переводы между счетами в одной валюте", () => new TransfersPage()),
                 new NavEntry("05", "История операций", "Движение средств по счетам", () => new TransactionsPage()),
                 new NavEntry("06", "Кэшбек", "Категории и начисленный кэшбек", () => new CashbacksPage())
             };

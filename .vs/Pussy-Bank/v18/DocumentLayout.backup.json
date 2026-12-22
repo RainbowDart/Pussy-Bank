@@ -1,9 +1,13 @@
 {
   "Version": 1,
-  "WorkspaceRootPath": "C:\\Users\\\u041D\u0438\u043A\u0438\u0442\u0430\\source\\repos\\Pussy-Bank\\",
+  "WorkspaceRootPath": "C:\\Users\\309\\source\\repos\\Pussy-Bank\\",
   "Documents": [
     {
-      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\\u041D\u0438\u043A\u0438\u0442\u0430\\source\\repos\\Pussy-Bank\\project\\Desktop\\MainWindow.xaml.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\309\\source\\repos\\Pussy-Bank\\project\\pbank\\Properties\\launchSettings.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:project\\pbank\\Properties\\launchSettings.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\309\\source\\repos\\Pussy-Bank\\project\\Desktop\\MainWindow.xaml.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
       "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:project\\Desktop\\MainWindow.xaml.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     }
   ],
@@ -14,15 +18,19 @@
       "DocumentGroups": [
         {
           "DockedWidth": 200,
-          "SelectedChildIndex": 6,
+          "SelectedChildIndex": 8,
           "Children": [
             {
               "$type": "Bookmark",
-              "Name": "ST:0:0:{b1e99781-ab81-11d0-b683-00aa00a3ee26}"
+              "Name": "ST:0:0:{1c4feeaa-4718-4aa9-859d-94ce25d182ba}"
             },
             {
               "$type": "Bookmark",
               "Name": "ST:0:0:{eefa5220-e298-11d0-8f78-00a0c9110057}"
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:0:0:{45a9fcd5-392d-4c5b-89e1-62d4aa07496f}"
             },
             {
               "$type": "Bookmark",
@@ -38,21 +46,37 @@
             },
             {
               "$type": "Bookmark",
+              "Name": "ST:0:0:{b1e99781-ab81-11d0-b683-00aa00a3ee26}"
+            },
+            {
+              "$type": "Bookmark",
               "Name": "ST:1:0:{e8b06f52-6d01-11d2-aa7d-00c04f990343}"
             },
             {
               "$type": "Document",
               "DocumentIndex": 0,
+              "Title": "launchSettings.json",
+              "DocumentMoniker": "C:\\Users\\309\\source\\repos\\Pussy-Bank\\project\\pbank\\Properties\\launchSettings.json",
+              "RelativeDocumentMoniker": "project\\pbank\\Properties\\launchSettings.json",
+              "ToolTip": "C:\\Users\\309\\source\\repos\\Pussy-Bank\\project\\pbank\\Properties\\launchSettings.json",
+              "RelativeToolTip": "project\\pbank\\Properties\\launchSettings.json",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001642|",
+              "WhenOpened": "2026-12-19T22:18:06.944Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
               "Title": "MainWindow.xaml.cs",
-              "DocumentMoniker": "C:\\Users\\\u041D\u0438\u043A\u0438\u0442\u0430\\source\\repos\\Pussy-Bank\\project\\Desktop\\MainWindow.xaml.cs",
+              "DocumentMoniker": "C:\\Users\\309\\source\\repos\\Pussy-Bank\\project\\Desktop\\MainWindow.xaml.cs",
               "RelativeDocumentMoniker": "project\\Desktop\\MainWindow.xaml.cs",
-              "ToolTip": "C:\\Users\\\u041D\u0438\u043A\u0438\u0442\u0430\\source\\repos\\Pussy-Bank\\project\\Desktop\\MainWindow.xaml.cs",
+              "ToolTip": "C:\\Users\\309\\source\\repos\\Pussy-Bank\\project\\Desktop\\MainWindow.xaml.cs",
               "RelativeToolTip": "project\\Desktop\\MainWindow.xaml.cs",
               "ViewState": "AgIAADMAAAAAAAAAAAAAAGIAAAAOAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
               "WhenOpened": "2026-12-19T14:02:03.499Z",
-              "EditorCaption": "",
-              "OwnerCaption": "%3"
+              "EditorCaption": ""
             }
           ]
         }

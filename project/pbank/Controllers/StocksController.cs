@@ -2,7 +2,8 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using PBank.Data;
-using PBank.Models; 
+using PBank.Models;
+using System.Collections.Concurrent;
 using System.Security.Claims;
 using System.Text.Json;
 
@@ -17,6 +18,12 @@ namespace PBank.Controllers
         private readonly HttpClient _http;
         private readonly IConfiguration _config;
 
+        // Кэш графиков: ticker -> (время получения, точки)
+        private static readonly ConcurrentDictionary<string, (DateTime At, object Data)> ChartCache = new();
+
+        // Тикеры, которые Twelve Data не знает (404), чтобы не дёргать их каждый раз
+        private static readonly ConcurrentDictionary<string, bool> BadTickers = new();
+
         public StocksController(AppDbContext context, HttpClient http, IConfiguration config)
         {
             _context = context;
@@ -24,36 +31,63 @@ namespace PBank.Controllers
             _config = config;
         }
 
-        private string? FinnhubKey => _config["Finnhub:ApiKey"];
+        private string? TwelveDataKey => _config["TwelveData:ApiKey"];
 
-        // GET: api/Stocks — реальные котировки (или имитация, если ключа нет)
+        // GET: api/Stocks — котировки Twelve Data (кэш 5 мин)
         [HttpGet]
         public async Task<ActionResult<IEnumerable<Stock>>> GetStocks()
         {
             var stocks = await _context.Stocks.ToListAsync();
-            var key = FinnhubKey;
+            var key = TwelveDataKey;
 
             if (!string.IsNullOrWhiteSpace(key))
             {
+                var now = DateTime.UtcNow;
                 foreach (var s in stocks)
                 {
+                    if (s.UpdatedAt > now.AddMinutes(-5))
+                        continue;
+
+                    if (BadTickers.ContainsKey(s.Ticker))
+                        continue;
+
                     try
                     {
-                        var url = $"https://finnhub.io/api/v1/quote?symbol={s.Ticker}&token={key}";
+                        var url = $"https://api.twelvedata.com/quote?symbol={s.Ticker}&apikey={key}";
                         var json = await _http.GetStringAsync(url);
                         using var doc = JsonDocument.Parse(json);
                         var root = doc.RootElement;
 
-                        if (root.TryGetProperty("c", out var c) && c.GetDecimal() > 0)
+                        string? priceStr = null;
+                        if (root.TryGetProperty("close", out var closeEl) && closeEl.ValueKind == JsonValueKind.String)
+                            priceStr = closeEl.GetString();
+                        else if (root.TryGetProperty("price", out var priceEl) && priceEl.ValueKind == JsonValueKind.String)
+                            priceStr = priceEl.GetString();
+
+                        if (!string.IsNullOrWhiteSpace(priceStr)
+                            && decimal.TryParse(priceStr, System.Globalization.NumberStyles.Any,
+                                System.Globalization.CultureInfo.InvariantCulture, out var price)
+                            && price > 0)
                         {
-                            s.Price = c.GetDecimal();
+                            s.Price = price;
                             s.UpdatedAt = DateTime.UtcNow;
                         }
+                        else
+                        {
+                            Console.WriteLine($"[TWELVEDATA QUOTE] {s.Ticker}: не удалось разобрать цену");
+                        }
                     }
-                    catch
+                    catch (HttpRequestException ex) when (ex.StatusCode == System.Net.HttpStatusCode.NotFound)
                     {
-                        // fallback ниже
+                        Console.WriteLine($"[TWELVEDATA QUOTE] {s.Ticker}: 404 — тикер не найден, помечаем");
+                        BadTickers[s.Ticker] = true;
                     }
+                    catch (Exception ex)
+                    {
+                        Console.WriteLine($"[TWELVEDATA QUOTE ERROR] {s.Ticker}: {ex.Message}");
+                    }
+
+                    await Task.Delay(250);
                 }
             }
             else
@@ -71,37 +105,86 @@ namespace PBank.Controllers
             return stocks;
         }
 
-        // GET: api/Stocks/chart/{ticker} — свечи/точки для графика
+        // GET: api/Stocks/chart/{ticker} — свечи Twelve Data (interval=1h, 24 точки) + кэш 10 мин
         [HttpGet("chart/{ticker}")]
         public async Task<IActionResult> GetChart(string ticker)
         {
-            var key = FinnhubKey;
+            if (ChartCache.TryGetValue(ticker, out var cached)
+                && cached.At > DateTime.UtcNow.AddMinutes(-10))
+            {
+                return Ok(cached.Data);
+            }
 
-            if (!string.IsNullOrWhiteSpace(key))
+            var key = TwelveDataKey;
+
+            if (!string.IsNullOrWhiteSpace(key) && !BadTickers.ContainsKey(ticker))
             {
                 try
                 {
-                    var to = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-                    var from = to - 24 * 3600;
-                    var url = $"https://finnhub.io/api/v1/stock/candle?symbol={ticker}&resolution=60&from={from}&to={to}&token={key}";
+                    var url = $"https://api.twelvedata.com/time_series?symbol={ticker}&interval=1h&outputsize=24&apikey={key}";
                     var json = await _http.GetStringAsync(url);
+                    Console.WriteLine($"[TWELVEDATA CHART] {ticker}: {json.Substring(0, Math.Min(300, json.Length))}");
+
                     using var doc = JsonDocument.Parse(json);
                     var root = doc.RootElement;
 
-                    if (root.TryGetProperty("s", out var status) && status.GetString() == "ok"
-                        && root.TryGetProperty("c", out var closes) && closes.GetArrayLength() > 1)
+                    if (root.TryGetProperty("status", out var status) && status.GetString() == "ok"
+                        && root.TryGetProperty("values", out var values) && values.GetArrayLength() > 1)
                     {
-                        return Content(json, "application/json");
+                        var times = new List<long>();
+                        var closes = new List<decimal>();
+
+                        foreach (var point in values.EnumerateArray())
+                        {
+                            if (point.TryGetProperty("datetime", out var dtStr)
+                                && DateTime.TryParse(dtStr.GetString(), out var dt)
+                                && point.TryGetProperty("close", out var closeStr)
+                                && decimal.TryParse(closeStr.GetString(), System.Globalization.NumberStyles.Any,
+                                    System.Globalization.CultureInfo.InvariantCulture, out var close))
+                            {
+                                times.Add(new DateTimeOffset(dt, TimeSpan.Zero).ToUnixTimeSeconds());
+                                closes.Add(close);
+                            }
+                        }
+
+                        var ordered = times.Select((t, i) => new { t, c = closes[i] })
+                            .OrderBy(x => x.t).ToList();
+
+                        if (ordered.Count > 1)
+                        {
+                            var result = new
+                            {
+                                s = "ok",
+                                t = ordered.Select(x => x.t).ToList(),
+                                c = ordered.Select(x => x.c).ToList()
+                            };
+                            ChartCache[ticker] = (DateTime.UtcNow, result);
+                            return Ok(result);
+                        }
                     }
-                    // no_data / ошибка — идём в fallback
+                    Console.WriteLine($"[TWELVEDATA CHART] {ticker}: status != ok или мало точек -> fallback");
                 }
-                catch
+                catch (HttpRequestException ex) when (ex.StatusCode == System.Net.HttpStatusCode.TooManyRequests)
                 {
-                    // fallback
+                    Console.WriteLine($"[TWELVEDATA CHART] {ticker}: 429 — лимит запросов, fallback");
+                }
+                catch (HttpRequestException ex) when (ex.StatusCode == System.Net.HttpStatusCode.NotFound)
+                {
+                    Console.WriteLine($"[TWELVEDATA CHART] {ticker}: 404 — тикер не найден, помечаем");
+                    BadTickers[ticker] = true;
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine($"[TWELVEDATA CHART ERROR] {ticker}: {ex.Message}");
                 }
             }
+            else
+            {
+                Console.WriteLine("[TWELVEDATA] ApiKey не задан или тикер помечен как 404 -> fallback");
+            }
 
-            return await BuildFallbackChart(ticker);
+            var fallback = await BuildFallbackChart(ticker);
+            return fallback;
         }
 
         private async Task<IActionResult> BuildFallbackChart(string ticker)
@@ -114,7 +197,6 @@ namespace PBank.Controllers
             var closes = new List<decimal>();
             var now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
 
-            // Плавная синусоида вокруг текущей цены + небольшой шум, шаг 1 час
             double phase = rnd.NextDouble() * Math.PI * 2;
             for (int i = 23; i >= 0; i--)
             {
@@ -125,7 +207,9 @@ namespace PBank.Controllers
                 closes.Add(Math.Max(1, price));
             }
 
-            return Ok(new { s = "ok", t = timestamps, c = closes });
+            var result = new { s = "ok", t = timestamps, c = closes };
+            ChartCache[ticker] = (DateTime.UtcNow, result);
+            return Ok(result);
         }
 
         [Authorize(Roles = "Admin")]

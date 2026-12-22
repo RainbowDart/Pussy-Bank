@@ -1,13 +1,13 @@
 {
   "Version": 1,
-  "WorkspaceRootPath": "C:\\Users\\\u041D\u0438\u043A\u0438\u0442\u0430\\source\\repos\\Pussy-Bank\\project\\Desktop\\",
+  "WorkspaceRootPath": "C:\\Users\\309\\source\\repos\\Pussy-Bank\\project\\Desktop\\",
   "Documents": [
     {
-      "AbsoluteMoniker": "D:0:0:{F12587F4-1CA2-47E1-950F-FD1886347920}|Desktop.csproj|C:\\Users\\\u041D\u0438\u043A\u0438\u0442\u0430\\source\\repos\\Pussy-Bank\\project\\Desktop\\mainwindow.xaml.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "AbsoluteMoniker": "D:0:0:{F12587F4-1CA2-47E1-950F-FD1886347920}|Desktop.csproj|c:\\users\\309\\source\\repos\\pussy-bank\\project\\desktop\\mainwindow.xaml.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
       "RelativeMoniker": "D:0:0:{F12587F4-1CA2-47E1-950F-FD1886347920}|Desktop.csproj|solutionrelative:mainwindow.xaml.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{F12587F4-1CA2-47E1-950F-FD1886347920}|Desktop.csproj|C:\\Users\\\u041D\u0438\u043A\u0438\u0442\u0430\\source\\repos\\Pussy-Bank\\project\\Desktop\\mainwindow.xaml||{F11ACC28-31D1-4C80-A34B-F4E09D3D753C}",
+      "AbsoluteMoniker": "D:0:0:{F12587F4-1CA2-47E1-950F-FD1886347920}|Desktop.csproj|C:\\Users\\309\\source\\repos\\Pussy-Bank\\project\\Desktop\\mainwindow.xaml||{F11ACC28-31D1-4C80-A34B-F4E09D3D753C}",
       "RelativeMoniker": "D:0:0:{F12587F4-1CA2-47E1-950F-FD1886347920}|Desktop.csproj|solutionrelative:mainwindow.xaml||{F11ACC28-31D1-4C80-A34B-F4E09D3D753C}"
     }
   ],
@@ -18,15 +18,19 @@
       "DocumentGroups": [
         {
           "DockedWidth": 200,
-          "SelectedChildIndex": 7,
+          "SelectedChildIndex": 9,
           "Children": [
             {
               "$type": "Bookmark",
-              "Name": "ST:0:0:{b1e99781-ab81-11d0-b683-00aa00a3ee26}"
+              "Name": "ST:0:0:{1c4feeaa-4718-4aa9-859d-94ce25d182ba}"
             },
             {
               "$type": "Bookmark",
               "Name": "ST:0:0:{eefa5220-e298-11d0-8f78-00a0c9110057}"
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:0:0:{45a9fcd5-392d-4c5b-89e1-62d4aa07496f}"
             },
             {
               "$type": "Bookmark",
@@ -42,33 +46,35 @@
             },
             {
               "$type": "Bookmark",
+              "Name": "ST:0:0:{b1e99781-ab81-11d0-b683-00aa00a3ee26}"
+            },
+            {
+              "$type": "Bookmark",
               "Name": "ST:1:0:{e8b06f52-6d01-11d2-aa7d-00c04f990343}"
             },
             {
               "$type": "Document",
               "DocumentIndex": 1,
               "Title": "MainWindow.xaml",
-              "DocumentMoniker": "C:\\Users\\\u041D\u0438\u043A\u0438\u0442\u0430\\source\\repos\\Pussy-Bank\\project\\Desktop\\MainWindow.xaml",
+              "DocumentMoniker": "C:\\Users\\309\\source\\repos\\Pussy-Bank\\project\\Desktop\\MainWindow.xaml",
               "RelativeDocumentMoniker": "MainWindow.xaml",
-              "ToolTip": "C:\\Users\\\u041D\u0438\u043A\u0438\u0442\u0430\\source\\repos\\Pussy-Bank\\project\\Desktop\\MainWindow.xaml",
+              "ToolTip": "C:\\Users\\309\\source\\repos\\Pussy-Bank\\project\\Desktop\\MainWindow.xaml",
               "RelativeToolTip": "MainWindow.xaml",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003549|",
-              "WhenOpened": "2026-12-16T11:25:41.662Z",
-              "OwnerCaption": "%2"
+              "WhenOpened": "2026-12-16T11:25:41.662Z"
             },
             {
               "$type": "Document",
               "DocumentIndex": 0,
               "Title": "MainWindow.xaml.cs",
-              "DocumentMoniker": "C:\\Users\\\u041D\u0438\u043A\u0438\u0442\u0430\\source\\repos\\Pussy-Bank\\project\\Desktop\\MainWindow.xaml.cs",
+              "DocumentMoniker": "C:\\Users\\309\\source\\repos\\Pussy-Bank\\project\\Desktop\\MainWindow.xaml.cs",
               "RelativeDocumentMoniker": "MainWindow.xaml.cs",
-              "ToolTip": "C:\\Users\\\u041D\u0438\u043A\u0438\u0442\u0430\\source\\repos\\Pussy-Bank\\project\\Desktop\\MainWindow.xaml.cs",
+              "ToolTip": "C:\\Users\\309\\source\\repos\\Pussy-Bank\\project\\Desktop\\MainWindow.xaml.cs",
               "RelativeToolTip": "MainWindow.xaml.cs",
-              "ViewState": "AgIAADcAAAAAAAAAAAAcwGUAAAANAAAAAAAAAA==",
+              "ViewState": "AgIAAD0AAAAAAAAAAAAcwGMAAABpAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
               "WhenOpened": "2026-12-16T11:25:41.393Z",
-              "EditorCaption": "",
-              "OwnerCaption": "%2"
+              "EditorCaption": ""
             }
           ]
         }

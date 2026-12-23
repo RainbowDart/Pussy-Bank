@@ -25,6 +25,11 @@ class LoginActivity : AppCompatActivity() {
 
         intent.getStringExtra(ConfirmActivity.EXTRA_EMAIL)?.let { etEmail.setText(it) }
 
+        if (intent.getBooleanExtra(SessionService.EXTRA_SESSION_EXPIRED, false)) {
+            tvError.text = "Сессия истекла. Войдите заново."
+            tvError.visibility = View.VISIBLE
+        }
+
         btnLogin.setOnClickListener {
             val email = etEmail.text.toString().trim()
             val password = etPassword.text.toString()

@@ -3,6 +3,7 @@ package com.example.mobile
 import android.content.Context
 import android.content.DialogInterface
 import android.text.InputType
+import android.view.ViewGroup
 import android.widget.ArrayAdapter
 import android.widget.EditText
 import android.widget.LinearLayout
@@ -34,17 +35,25 @@ object Forms {
 
         val box = LinearLayout(ctx).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(20), dp(8), dp(20), 0)
+            setPadding(dp(22), dp(10), dp(22), dp(4))
         }
         val inputs = mutableMapOf<String, () -> String>()
 
-        for (f in fields) {
+        fields.forEachIndexed { index, f ->
             box.addView(TextView(ctx).apply {
                 text = f.label
-                textSize = 13f
+                textSize = 11f
+                letterSpacing = 0.12f
+                isAllCaps = true
                 setTextColor(ContextCompat.getColor(ctx, R.color.muted))
-                setPadding(0, dp(10), 0, dp(2))
+                val lp = LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT
+                )
+                lp.topMargin = if (index == 0) 0 else dp(16)
+                layoutParams = lp
             })
+
             if (f.options != null) {
                 val sp = Spinner(ctx)
                 sp.adapter = ArrayAdapter(ctx, android.R.layout.simple_spinner_item, f.options).apply {
@@ -52,6 +61,12 @@ object Forms {
                 }
                 val idx = f.options.indexOf(f.default)
                 if (idx >= 0) sp.setSelection(idx)
+                val lp = LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT
+                )
+                lp.topMargin = dp(4)
+                sp.layoutParams = lp
                 box.addView(sp)
                 inputs[f.key] = { sp.selectedItem?.toString() ?: "" }
             } else {
@@ -60,6 +75,12 @@ object Forms {
                     hint = f.label
                     inputType = if (f.number) InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL
                     else InputType.TYPE_CLASS_TEXT
+                    val lp = LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT,
+                        ViewGroup.LayoutParams.WRAP_CONTENT
+                    )
+                    lp.topMargin = dp(6)
+                    layoutParams = lp
                 }
                 box.addView(et)
                 inputs[f.key] = {

@@ -23,6 +23,8 @@ class MainActivity : AppCompatActivity() {
     private lateinit var tvTotal: TextView
     private lateinit var tvCounts: TextView
     private lateinit var btnRefresh: Button
+    private lateinit var btnTheme: Button
+    private lateinit var swTheme: SwitchCompat
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -36,7 +38,8 @@ class MainActivity : AppCompatActivity() {
 
         val toolbar = findViewById<Toolbar>(R.id.toolbar)
         setSupportActionBar(toolbar)
-        supportActionBar?.title = "P-Bank"
+        supportActionBar?.title = "P-BANK"
+        supportActionBar?.subtitle = "Обзор"
 
         drawer = findViewById(R.id.drawer)
         val toggle = ActionBarDrawerToggle(this, drawer, toolbar, R.string.nav_open, R.string.nav_close)
@@ -64,17 +67,15 @@ class MainActivity : AppCompatActivity() {
         }
 
         val header = nav.getHeaderView(0)
-        header.findViewById<TextView>(R.id.tvUserName).text = SessionService.fullName.ifEmpty { SessionService.email }
+        header.findViewById<TextView>(R.id.tvUserName).text =
+            SessionService.fullName.ifEmpty { SessionService.email }
         header.findViewById<TextView>(R.id.tvUserEmail).text = SessionService.email
         header.findViewById<TextView>(R.id.tvRole).text = DisplayConverters.roleLabel(SessionService.role)
-        val sw = header.findViewById<SwitchCompat>(R.id.swTheme)
-        sw.isChecked = SessionService.darkTheme
-        sw.setOnCheckedChangeListener { _, checked ->
-            SessionService.darkTheme = checked
-            AppCompatDelegate.setDefaultNightMode(
-                if (checked) AppCompatDelegate.MODE_NIGHT_YES else AppCompatDelegate.MODE_NIGHT_NO
-            )
-        }
+
+        swTheme = header.findViewById(R.id.swTheme)
+        swTheme.isChecked = SessionService.darkTheme
+        swTheme.setOnCheckedChangeListener { _, checked -> applyTheme(checked) }
+
         header.findViewById<Button>(R.id.btnLogout).setOnClickListener {
             SessionService.logout()
             startActivity(Intent(this, LoginActivity::class.java).apply {
@@ -82,6 +83,10 @@ class MainActivity : AppCompatActivity() {
             })
             finish()
         }
+
+        btnTheme = findViewById(R.id.btnTheme)
+        syncThemeLabel()
+        btnTheme.setOnClickListener { applyTheme(!SessionService.darkTheme) }
 
         tvTotal = findViewById(R.id.tvTotal)
         tvCounts = findViewById(R.id.tvCounts)
@@ -97,9 +102,22 @@ class MainActivity : AppCompatActivity() {
         loadOverview()
     }
 
+    private fun applyTheme(dark: Boolean) {
+        if (SessionService.darkTheme == dark) return
+        SessionService.darkTheme = dark
+        AppCompatDelegate.setDefaultNightMode(
+            if (dark) AppCompatDelegate.MODE_NIGHT_YES else AppCompatDelegate.MODE_NIGHT_NO
+        )
+    }
+
+    private fun syncThemeLabel() {
+        btnTheme.text = if (SessionService.darkTheme) "Тема: тёмная" else "Тема: светлая"
+    }
+
     private fun loadOverview() {
         btnRefresh.isEnabled = false
         tvTotal.text = "Загрузка…"
+        tvCounts.text = ""
         lifecycleScope.launch {
             val accounts = ApiService.getList<Account>("accounts")
             val cards = ApiService.getList<Card>("cards")
@@ -109,11 +127,13 @@ class MainActivity : AppCompatActivity() {
 
             if (accounts is ApiResult.Success) {
                 val totals = accounts.data.groupBy { it.currency }
-                    .map { (cur, list) -> DisplayConverters.money(list.sumOf { it.balance }) + " " + DisplayConverters.symbol(cur) }
-                tvTotal.text = if (totals.isEmpty()) "0,00 ₽" else totals.joinToString(" · ")
+                    .map { (cur, list) ->
+                        DisplayConverters.money(list.sumOf { it.balance }) + " " + DisplayConverters.symbol(cur)
+                    }
+                tvTotal.text = if (totals.isEmpty()) "0,00 ₽" else totals.joinToString("   ·   ")
                 val nCards = (cards as? ApiResult.Success)?.data?.size ?: 0
                 val nCredits = (credits as? ApiResult.Success)?.data?.size ?: 0
-                tvCounts.text = "Счетов: ${accounts.data.size} · Карт: $nCards · Кредитов: $nCredits"
+                tvCounts.text = "Счетов: ${accounts.data.size}   ·   Карт: $nCards   ·   Кредитов: $nCredits"
             } else {
                 tvTotal.text = "—"
                 tvCounts.text = (accounts as ApiResult.Error).message
@@ -122,13 +142,17 @@ class MainActivity : AppCompatActivity() {
             if (tx is ApiResult.Success) {
                 recentAdapter.submit(tx.data.sortedByDescending { it.date }.take(5).map { t ->
                     Row(
-                        title = DisplayConverters.money(t.amount) + " " + DisplayConverters.symbol(t.fromAccount?.currency ?: "RUB"),
-                        subtitle = "${t.fromAccount?.accountNumber ?: t.fromAccountId} → ${t.toAccount?.accountNumber ?: t.toAccountId}",
+                        title = DisplayConverters.money(t.amount) + " " +
+                            DisplayConverters.symbol(t.fromAccount?.currency ?: "RUB"),
+                        subtitle = "${t.fromAccount?.accountNumber ?: t.fromAccountId} → " +
+                            (t.toAccount?.accountNumber ?: t.toAccountId),
                         meta = DisplayConverters.date(t.date),
                         tag = if (t.type == "Transfer") "Перевод" else t.type,
                         tagColor = R.color.accent
                     )
                 })
+            } else {
+                recentAdapter.submit(emptyList())
             }
         }
     }

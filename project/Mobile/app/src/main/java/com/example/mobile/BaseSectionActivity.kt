@@ -17,6 +17,7 @@ abstract class BaseSectionActivity : AppCompatActivity() {
     private lateinit var adapter: RowAdapter
     private lateinit var progress: ProgressBar
     private lateinit var tvState: TextView
+    private lateinit var tvCount: TextView
     private lateinit var btnRetry: Button
 
     abstract fun titleText(): String
@@ -32,6 +33,7 @@ abstract class BaseSectionActivity : AppCompatActivity() {
         val toolbar = findViewById<Toolbar>(R.id.toolbar)
         setSupportActionBar(toolbar)
         supportActionBar?.title = titleText()
+        supportActionBar?.subtitle = "P-BANK"
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
         toolbar.setNavigationOnClickListener { finish() }
 
@@ -49,6 +51,7 @@ abstract class BaseSectionActivity : AppCompatActivity() {
         }
         progress = findViewById(R.id.progress)
         tvState = findViewById(R.id.tvState)
+        tvCount = findViewById(R.id.tvCount)
         btnRetry = findViewById(R.id.btnRetry)
         btnRetry.setOnClickListener { reload() }
     }
@@ -62,14 +65,21 @@ abstract class BaseSectionActivity : AppCompatActivity() {
         progress.visibility = View.VISIBLE
         tvState.visibility = View.GONE
         btnRetry.visibility = View.GONE
+        tvCount.text = "Загрузка…"
         lifecycleScope.launch {
             try {
                 val rows = loadRows()
                 progress.visibility = View.GONE
                 adapter.submit(rows)
-                if (rows.isEmpty()) { tvState.text = "Пока пусто"; tvState.visibility = View.VISIBLE }
+                tvCount.text = "Записей: ${rows.size}"
+                if (rows.isEmpty()) {
+                    tvState.text = "Здесь пока пусто.\nДанные появятся после первой операции."
+                    tvState.visibility = View.VISIBLE
+                }
             } catch (e: Exception) {
                 progress.visibility = View.GONE
+                adapter.submit(emptyList())
+                tvCount.text = "Нет данных"
                 tvState.text = e.message ?: "Ошибка загрузки"
                 tvState.visibility = View.VISIBLE
                 btnRetry.visibility = View.VISIBLE

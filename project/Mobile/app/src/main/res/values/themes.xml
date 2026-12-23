@@ -1,16 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+
     <style name="Theme.PBank" parent="Theme.MaterialComponents.DayNight.NoActionBar">
         <item name="colorPrimary">@color/primary</item>
         <item name="colorPrimaryVariant">@color/primaryDark</item>
         <item name="colorOnPrimary">@color/onPrimary</item>
-        <item name="colorSecondary">@color/primary</item>
+        <item name="colorSecondary">@color/accentBright</item>
         <item name="colorOnSecondary">@color/onPrimary</item>
-        <item name="android:colorBackground">@color/bg</item>
-        <item name="colorSurface">@color/surface</item>
+        <item name="colorSurface">@color/surface2</item>
         <item name="colorOnSurface">@color/ink</item>
         <item name="colorError">@color/danger</item>
-        <item name="android:colorBackgroundFloating">@color/surface</item>
+        <item name="colorControlNormal">@color/ink</item>
+        <item name="colorControlActivated">@color/accentBright</item>
+        <item name="android:colorBackground">@color/bg</item>
+        <item name="android:colorBackgroundFloating">@color/surface2</item>
         <item name="android:statusBarColor">@color/bg</item>
         <item name="android:navigationBarColor">@color/bg</item>
         <item name="android:windowLightStatusBar">@bool/light_status_bar</item>
@@ -20,5 +23,141 @@
         <item name="android:editTextColor">@color/ink</item>
         <item name="android:fontFamily">sans-serif</item>
         <item name="fontFamily">sans-serif</item>
+        <item name="materialButtonStyle">@style/PBank.Button</item>
+        <item name="android:editTextStyle">@style/PBank.Input</item>
+        <item name="editTextStyle">@style/PBank.Input</item>
+        <item name="android:spinnerStyle">@style/PBank.Spinner</item>
+        <item name="alertDialogTheme">@style/PBank.Dialog</item>
+        <item name="drawerArrowStyle">@style/PBank.DrawerArrow</item>
+        <item name="android:scrollbarThumbVertical">@drawable/sb_thumb</item>
+        <item name="android:scrollbarTrackVertical">@drawable/sb_track</item>
+        <item name="android:scrollbarSize">4dp</item>
+    </style>
+
+    <style name="PBank.Button" parent="Widget.MaterialComponents.Button">
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:letterSpacing">0.01</item>
+        <item name="android:minHeight">52dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:stateListAnimator">@null</item>
+        <item name="android:textColor">@color/onPrimary</item>
+        <item name="backgroundTint">@color/btn_primary_tint</item>
+        <item name="cornerRadius">6dp</item>
+        <item name="elevation">0dp</item>
+        <item name="rippleColor">@color/ripple</item>
+    </style>
+
+    <style name="PBank.Button.Compact">
+        <item name="android:minHeight">44dp</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:paddingStart">18dp</item>
+        <item name="android:paddingEnd">18dp</item>
+    </style>
+
+    <style name="PBank.Button.Ghost" parent="Widget.MaterialComponents.Button.OutlinedButton">
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:minHeight">46dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:stateListAnimator">@null</item>
+        <item name="android:textColor">@color/ink</item>
+        <item name="strokeColor">@color/outline</item>
+        <item name="strokeWidth">1dp</item>
+        <item name="cornerRadius">6dp</item>
+        <item name="rippleColor">@color/ripple</item>
+    </style>
+
+    <style name="PBank.Button.Chip" parent="Widget.MaterialComponents.Button.TextButton">
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:minHeight">36dp</item>
+        <item name="android:minWidth">0dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:paddingStart">12dp</item>
+        <item name="android:paddingEnd">12dp</item>
+        <item name="android:stateListAnimator">@null</item>
+        <item name="android:textColor">@color/accentBright</item>
+        <item name="cornerRadius">6dp</item>
+        <item name="rippleColor">@color/ripple</item>
+    </style>
+
+    <style name="PBank.Button.Chip.Danger">
+        <item name="android:textColor">@color/danger</item>
+    </style>
+
+    <style name="PBank.Input" parent="Widget.AppCompat.EditText">
+        <item name="android:background">@drawable/bg_input</item>
+        <item name="android:minHeight">52dp</item>
+        <item name="android:paddingStart">14dp</item>
+        <item name="android:paddingEnd">14dp</item>
+        <item name="android:paddingTop">12dp</item>
+        <item name="android:paddingBottom">12dp</item>
+        <item name="android:textColor">@color/ink</item>
+        <item name="android:textColorHint">@color/muted</item>
+        <item name="android:textSize">15sp</item>
+    </style>
+
+    <style name="PBank.Spinner" parent="Widget.AppCompat.Spinner">
+        <item name="android:popupBackground">@drawable/bg_popup</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:paddingStart">4dp</item>
+        <item name="android:paddingEnd">4dp</item>
+    </style>
+
+    <style name="PBank.Dialog" parent="ThemeOverlay.MaterialComponents.Dialog.Alert">
+        <item name="colorSurface">@color/surface2</item>
+        <item name="colorOnSurface">@color/ink</item>
+        <item name="colorPrimary">@color/accentBright</item>
+        <item name="android:textColorPrimary">@color/ink</item>
+        <item name="android:textColorSecondary">@color/muted</item>
+        <item name="buttonBarPositiveButtonStyle">@style/PBank.DialogButton</item>
+        <item name="buttonBarNegativeButtonStyle">@style/PBank.DialogButton</item>
+    </style>
+
+    <style name="PBank.DialogButton" parent="Widget.MaterialComponents.Button.TextButton.Dialog">
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textColor">@color/accentBright</item>
+        <item name="cornerRadius">6dp</item>
+        <item name="rippleColor">@color/ripple</item>
+    </style>
+
+    <style name="PBank.DrawerArrow" parent="Widget.AppCompat.DrawerArrowToggle">
+        <item name="color">@color/ink</item>
+        <item name="spinBars">true</item>
+        <item name="thickness">2dp</item>
+        <item name="barLength">18dp</item>
+        <item name="arrowShaftLength">16dp</item>
+        <item name="gapBetweenBars">3.5dp</item>
+        <item name="drawableSize">24dp</item>
+    </style>
+
+    <style name="PBank.Label">
+        <item name="android:textSize">11sp</item>
+        <item name="android:textColor">@color/muted</item>
+        <item name="android:letterSpacing">0.12</item>
+        <item name="android:textAllCaps">true</item>
+    </style>
+
+    <style name="PBank.Section">
+        <item name="android:textSize">17sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/ink</item>
+        <item name="android:letterSpacing">0.01</item>
+    </style>
+
+    <style name="PBank.Pill">
+        <item name="android:textSize">11sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:letterSpacing">0.04</item>
+        <item name="android:paddingStart">8dp</item>
+        <item name="android:paddingEnd">8dp</item>
+        <item name="android:paddingTop">4dp</item>
+        <item name="android:paddingBottom">4dp</item>
+        <item name="android:background">@drawable/bg_pill</item>
+        <item name="android:textColor">@color/muted</item>
     </style>
 </resources>

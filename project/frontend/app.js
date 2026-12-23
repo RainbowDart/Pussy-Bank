@@ -1,4 +1,6 @@
-const API_URL = 'http://localhost:5088/api';
+const API_URL = (location.hostname === 'localhost' || location.hostname === '127.0.0.1')
+    ? 'http://localhost:5088/api'
+    : `${location.protocol}//${location.hostname}:5088/api`;
 let token = localStorage.getItem('token') || '';
 let currentUser = localStorage.getItem('user') ? JSON.parse(localStorage.getItem('user')) : null;
 let currentUserRole = 'User';
